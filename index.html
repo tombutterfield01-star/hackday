@@ -9,12 +9,24 @@
       margin: 0;
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 16px;
       font-family: system-ui, sans-serif;
       background: #fff;
       color: #111;
     }
+    h1 { margin: 0; }
+    .qr {
+      width: 120px;
+      height: 120px;
+      padding: 8px;
+      background: #fff; /* always light so phones can scan it */
+      border-radius: 8px;
+    }
+    .qr svg { display: block; width: 100%; height: 100%; }
+    .qr-label { margin: 0; font-size: 14px; opacity: 0.7; }
     @media (prefers-color-scheme: dark) {
       body { background: #111; color: #f5f5f5; }
     }
@@ -22,5 +34,16 @@
 </head>
 <body>
   <h1>Hello World</h1>
+  <div class="qr" id="qr" role="img" aria-label="QR code linking to this page"></div>
+  <p class="qr-label">Scan to open on your phone</p>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script>
+    var liveUrl = "https://tombutterfield01-star.github.io/hackday/";
+    var qr = qrcode(0, "M");
+    qr.addData(liveUrl);
+    qr.make();
+    document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  </script>
 </body>
 </html>
