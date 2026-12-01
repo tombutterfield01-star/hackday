@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rebound Sizzle Reel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+  /* Layout: a 16:9 stage that scales with its own width (container units). Five fast cuts, benefit first.
+     A deliberate single look: the app's light world on a dark screening-room surround. */
+  :root {
+    --room: #0c0d12;
+    --room-text: #e9eaf0;
+    --room-muted: #a3a6b4;
+    --stage: #f0f0ee;
+    --card: #ffffff;
+    --ink: #141416;
+    --muted: #5c5f66;
+    --cobalt: #2f4ce0;
+    --cobalt-soft: #e4e9ff;
+    --green: #0b7a50;
+    --amber-bg: #fff1d0;
+    --amber-text: #5c3d00;
+    --dot: #85888f;
+    --display: "Space Grotesk", "Avenir Next", system-ui, sans-serif;
+    --body: "Inter", system-ui, -apple-system, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--room); color: var(--room-text); font-family: var(--body);
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 24px;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 14px; }
+  .intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+  .intro h1 { font-family: var(--display); font-weight: 500; font-size: 1.15rem; margin: 0; letter-spacing: -0.01em; }
+  .intro p { margin: 0; color: var(--room-muted); font-size: 0.9rem; }
+
+  .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; background: var(--stage); color: var(--ink); border-radius: 14px; overflow: hidden; container-type: inline-size; }
+  .scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: 4cqw; padding: 4cqw 7cqw; opacity: 0; visibility: hidden; }
+  .scene.on { opacity: 1; visibility: visible; }
+  .scene.center { justify-content: center; text-align: center; }
+  .copy { flex: 1; min-width: 0; }
+
+  /* Type: huge, tight, one idea per cut */
+  .huge { font-family: var(--display); font-weight: 700; font-size: 7cqw; line-height: 0.95; letter-spacing: -0.045em; margin: 0; text-wrap: balance; }
+  .tag { display: inline-block; font-family: var(--display); font-weight: 700; font-size: 1.5cqw; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cobalt); margin: 0 0 1.6cqw; }
+  .sub { font-size: 2cqw; line-height: 1.35; color: var(--muted); margin: 2cqw 0 0; max-width: 38cqw; }
+  .hl { position: relative; white-space: nowrap; z-index: 0; }
+  .hl::after { content: ""; position: absolute; left: -0.6cqw; right: -0.6cqw; bottom: 0.3cqw; height: 2.2cqw; background: var(--cobalt-soft); z-index: -1; transform: scaleX(0); transform-origin: left; }
+  .on .hl::after { animation: swipe 0.45s 0.45s cubic-bezier(.2,.8,.2,1) forwards; }
+  .hl.green::after { background: #d6f3e4; }
+  .hl.amber::after { background: var(--amber-bg); }
+  @keyframes swipe { to { transform: scaleX(1); } }
+
+  /* Cuts: copy slides in from the left, phone pops up */
+  .in { opacity: 0; transform: translateX(-3cqw); }
+  .on .in { animation: slide 0.4s cubic-bezier(.2,.8,.2,1) forwards; }
+  .on .in.l2 { animation-delay: 0.12s; } .on .in.l3 { animation-delay: 0.6s; }
+  @keyframes slide { to { opacity: 1; transform: none; } }
+  .phone { flex: none; position: relative; width: 21cqw; aspect-ratio: 9 / 19; background: var(--stage); border: 0.9cqw solid var(--ink); border-radius: 3.6cqw; overflow: hidden; font-size: 1.05cqw; opacity: 0; transform: translateY(6cqw) rotate(4deg) scale(0.92); }
+  .on .phone { animation: phoneIn 0.5s cubic-bezier(.2,.9,.3,1.15) forwards; }
+  @keyframes phoneIn { to { opacity: 1; transform: none; } }
+  .phone::before { content: ""; position: absolute; top: 0.8cqw; left: 50%; transform: translateX(-50%); width: 6cqw; height: 1.5cqw; background: var(--ink); border-radius: 1cqw; z-index: 5; }
+  .screen { position: absolute; inset: 0; padding: 3.6cqw 1.4cqw 1.4cqw; display: flex; flex-direction: column; gap: 0.8cqw; opacity: 0; }
+  .screen.show { opacity: 1; }
+
+  /* Phone parts */
+  .p-step { color: var(--muted); font-size: 0.95cqw; }
+  .p-ask { font-family: var(--display); font-weight: 500; font-size: 1.9cqw; line-height: 1.05; letter-spacing: -0.03em; margin: 0.2cqw 0 0.6cqw; }
+  .p-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7cqw; }
+  .p-tile { background: var(--card); border-radius: 1cqw; padding: 1cqw; min-height: 6.4cqw; display: flex; flex-direction: column; justify-content: space-between; transition: background 0.15s, color 0.15s; }
+  .p-tile .ic { width: 2.4cqw; height: 2.4cqw; border-radius: 0.6cqw; background: var(--cobalt-soft); }
+  .p-tile b { font-weight: 500; font-size: 1.2cqw; }
+  .p-tile.hit { background: var(--cobalt); color: #fff; }
+  .p-pains { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5cqw; }
+  .p-pain { border-radius: 0.8cqw; padding: 0.7cqw 0; text-align: center; font-weight: 600; font-size: 1.3cqw; background: #fbf3d8; transition: background 0.15s, color 0.15s; }
+  .p-pain small { display: block; font-weight: 400; font-size: 0.75cqw; }
+  .p-pain.zero { grid-column: span 5; background: #e3f6ec; text-align: left; padding: 1cqw 1.2cqw; }
+  .p-pain.mod { background: #fde6d2; }
+  .p-pain.hit { background: var(--cobalt); color: #fff; }
+  .p-done { align-items: center; justify-content: center; text-align: center; }
+  .p-tick { width: 6cqw; height: 6cqw; border-radius: 50%; background: var(--cobalt); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 3cqw; }
+  .screen.show .p-tick { animation: pop 0.35s cubic-bezier(.3,1.6,.5,1); }
+  .p-done h4 { font-family: var(--display); font-weight: 500; font-size: 2.2cqw; margin: 1cqw 0 0.3cqw; letter-spacing: -0.03em; }
+  .p-card { background: var(--card); border-radius: 1cqw; padding: 1cqw 1.1cqw; }
+  .p-mic { align-self: center; width: 6.5cqw; height: 6.5cqw; border-radius: 50%; background: var(--ink); margin: 0.6cqw 0; position: relative; }
+  .p-mic::after { content: ""; position: absolute; inset: 2.1cqw 2.4cqw; border-radius: 1cqw; background: #fff; }
+  .on .p-mic { animation: listen 0.9s ease-in-out infinite; }
+  @keyframes listen { 0%, 100% { box-shadow: 0 0 0 0 rgba(47, 76, 224, 0.5); } 50% { box-shadow: 0 0 0 1.6cqw rgba(47, 76, 224, 0); } }
+  .p-said { min-height: 5cqw; font-style: italic; }
+  .p-chips { display: flex; flex-wrap: wrap; gap: 0.5cqw; }
+  .p-chip { border: 0.15cqw solid #7a7d84; border-radius: 0.6cqw; padding: 0.4cqw 0.8cqw; font-size: 1cqw; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+  .p-chip.sel { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .p-lab { font-weight: 600; font-size: 1cqw; margin-top: 0.3cqw; }
+  .p-hello { color: var(--muted); font-size: 1cqw; }
+  .p-title { font-family: var(--display); font-weight: 500; font-size: 2.1cqw; letter-spacing: -0.03em; line-height: 1.02; }
+  .p-num { font-family: var(--display); font-size: 3.2cqw; font-weight: 700; letter-spacing: -0.04em; color: var(--cobalt); }
+  .p-num span { font-size: 1.3cqw; letter-spacing: 0; margin-left: 0.4cqw; color: var(--ink); font-weight: 500; }
+  .p-week { display: flex; justify-content: space-between; }
+  .p-week b { display: block; font-family: var(--display); font-weight: 500; font-size: 1.8cqw; }
+  .p-week small { color: var(--muted); font-size: 0.85cqw; }
+  .good { color: var(--green); }
+  .p-sign { background: var(--amber-bg); color: var(--amber-text); border-radius: 1cqw; padding: 1.1cqw; opacity: 0; transform: translateY(-4cqw) scale(1.08); }
+  .on .p-sign { animation: slam 0.4s 0.6s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  @keyframes slam { to { opacity: 1; transform: none; } }
+  .p-sign small { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; font-size: 0.85cqw; }
+  .p-sign b { display: block; font-family: var(--display); font-weight: 500; font-size: 1.6cqw; margin: 0.4cqw 0; line-height: 1.1; }
+  .p-tap { position: absolute; width: 4cqw; height: 4cqw; border-radius: 50%; background: rgba(20, 20, 22, 0.22); border: 0.3cqw solid rgba(20, 20, 22, 0.55); transform: translate(-50%, -50%) scale(0); z-index: 6; pointer-events: none; }
+  .p-tap.go { animation: tap 0.45s ease-out forwards; }
+  @keyframes tap { 30% { transform: translate(-50%, -50%) scale(1); } 100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; } }
+  .p-chart { width: 100%; height: auto; display: block; }
+  .p-chart .avg { fill: none; stroke: var(--cobalt); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .on .p-chart .avg { animation: draw 1.1s 0.35s ease-out forwards; }
+  .p-chart circle { opacity: 0; }
+  .on .p-chart circle { animation: fadein 0.25s forwards; }
+  @keyframes fadein { to { opacity: 1; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+  .clock { font-family: var(--display); font-size: 7cqw; font-weight: 700; letter-spacing: -0.05em; line-height: 1; color: var(--cobalt); margin-top: 2cqw; font-variant-numeric: tabular-nums; }
+
+  /* End card */
+  .logo { width: 24cqw; height: auto; }
+  .logo .ground { stroke: var(--dot); stroke-width: 6; stroke-linecap: round; }
+  .logo .arc { fill: none; stroke: var(--cobalt); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .on .logo .arc { animation: draw 0.7s 0.05s ease-out forwards; }
+  .logo .ball { fill: var(--cobalt); transform-origin: 268px 22px; transform: scale(0); }
+  .on .logo .ball { animation: pop 0.35s 0.65s cubic-bezier(.3,1.8,.5,1) forwards; }
+  .wordmark { font-family: var(--display); font-size: 10cqw; font-weight: 700; letter-spacing: -0.06em; margin: 0.5cqw 0 0; line-height: 1; }
+  .end-sub { font-family: var(--display); font-weight: 500; font-size: 3cqw; letter-spacing: -0.02em; margin: 1.5cqw 0 0; }
+
+  /* Controls */
+  .bar { height: 4px; background: #23252f; border-radius: 2px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: #8fa0ff; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .controls button { font: inherit; font-size: 0.92rem; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #3a3d4a; background: #181a22; color: var(--room-text); cursor: pointer; }
+  .controls button:focus-visible, .dots button:focus-visible { outline: 3px solid #8fa0ff; outline-offset: 2px; }
+  .dots { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  .dots button { width: 34px; min-height: 34px; padding: 0; border-radius: 8px; border: 1px solid #3a3d4a; background: #181a22; color: var(--room-muted); font: inherit; font-size: 0.8rem; cursor: pointer; }
+  .dots button[aria-current="true"] { background: #8fa0ff; color: #0b1030; border-color: #8fa0ff; }
+  .note { color: var(--room-muted); font-size: 0.85rem; margin: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .in, .on .in, .phone, .on .phone, .p-sign, .on .p-sign { animation: none !important; opacity: 1; transform: none; }
+    .on .hl::after { animation: none; transform: none; }
+    .on .logo .arc, .on .p-chart .avg { animation: none; stroke-dashoffset: 0; }
+    .on .logo .ball { animation: none; transform: scale(1); }
+    .on .p-mic, .screen.show .p-tick { animation: none; }
+    .on .p-chart circle { animation: none; opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="intro">
+    <h1>Rebound sizzle reel</h1>
+    <p>15 seconds. It plays on its own and loops.</p>
+  </div>
+
+  <div class="stage" id="stage" role="region" aria-label="Rebound sizzle reel">
+
+    <!-- 1. Benefit first -->
+    <section class="scene" data-d="3200" aria-label="Know your injury is getting better">
+      <div class="copy">
+        <p class="huge in">Know your injury is <span class="hl green">getting better.</span></p>
+        <p class="sub in l3">Not from memory. From every session you've logged.</p>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="screen show">
+          <span class="p-hello">Good evening · Day 91</span>
+          <span class="p-title">You're rebounding.</span>
+          <div class="p-card">
+            <span class="p-hello">Your knee</span>
+            <div class="p-num">80%<span>less pain</span></div>
+            <svg class="p-chart" viewBox="0 0 200 90" id="mini-chart"></svg>
+          </div>
+          <div class="p-card p-week">
+            <div><b>11</b><small>sessions</small></div>
+            <div><b class="good">6</b><small>pain-free</small></div>
+            <div><b>1.2</b><small>avg pain</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Two taps -->
+    <section class="scene" data-d="3000" data-hook="tap" aria-label="Log it in two taps">
+      <div class="copy">
+        <span class="tag in">After the gym</span>
+        <p class="huge in l2">Log it in <span class="hl">two taps.</span></p>
+        <p class="clock in l3" id="clock">0.0s</p>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="screen show" id="t1">
+          <span class="p-step">Step 1 of 2</span>
+          <p class="p-ask">What did you do?</p>
+          <div class="p-tiles">
+            <div class="p-tile" id="t-gym"><span class="ic"></span><b>Gym</b></div>
+            <div class="p-tile"><span class="ic"></span><b>Home strength</b></div>
+            <div class="p-tile"><span class="ic"></span><b>Run</b></div>
+            <div class="p-tile"><span class="ic"></span><b>Walk</b></div>
+          </div>
+        </div>
+        <div class="screen" id="t2">
+          <span class="p-step">Step 2 of 2</span>
+          <p class="p-ask">How does it feel now?</p>
+          <div class="p-pains">
+            <div class="p-pain zero">0 · No pain</div>
+            <div class="p-pain">1<small>Mild</small></div><div class="p-pain" id="t-two">2<small>Mild</small></div><div class="p-pain">3<small>Mild</small></div><div class="p-pain mod">4<small>Mod.</small></div><div class="p-pain mod">5<small>Mod.</small></div>
+          </div>
+        </div>
+        <div class="screen p-done" id="t3">
+          <span class="p-tick">✓</span>
+          <h4>Logged.</h4>
+          <span class="p-step">Gym · pain 2 (Mild)</span>
+        </div>
+        <span class="p-tap" id="tap"></span>
+      </div>
+    </section>
+
+    <!-- 3. Say it -->
+    <section class="scene" data-d="3000" data-hook="say" aria-label="Or just say it">
+      <div class="copy">
+        <span class="tag in">No typing</span>
+        <p class="huge in l2">Or just <span class="hl">say it.</span></p>
+        <p class="sub in l3">Rebound picks out the activity, the pain and how it felt.</p>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="screen show">
+          <p class="p-ask">How did it go?</p>
+          <div class="p-mic"></div>
+          <div class="p-card p-said" id="said"></div>
+          <span class="p-lab">Activity</span>
+          <div class="p-chips"><span class="p-chip" id="c-gym">Gym</span><span class="p-chip">Run</span><span class="p-chip">Walk</span></div>
+          <span class="p-lab">Pain</span>
+          <div class="p-chips"><span class="p-chip">1</span><span class="p-chip">2</span><span class="p-chip" id="c-3">3</span><span class="p-chip">4</span></div>
+          <span class="p-lab">Type</span>
+          <div class="p-chips"><span class="p-chip">Sharp</span><span class="p-chip">Ache</span><span class="p-chip" id="c-stiff">Stiff</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Early signs -->
+    <section class="scene" data-d="3000" aria-label="Spot problems early">
+      <div class="copy">
+        <span class="tag in">Before it's a setback</span>
+        <p class="huge in l2">Spot problems <span class="hl amber">early.</span></p>
+        <p class="sub in l3">Facts, with the numbers behind them. Never a diagnosis.</p>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="screen show">
+          <span class="p-hello">Good evening · Day 91</span>
+          <span class="p-title">You're rebounding.</span>
+          <div class="p-sign">
+            <small>Early sign</small>
+            <b>Pain after runs is rising</b>
+            From 3.3 to 5.7 in the last 2 weeks. Based on 9 runs.
+            <div style="margin-top:0.6cqw;font-size:0.9cqw">Might be worth mentioning to a physio.</div>
+          </div>
+          <div class="p-card"><span class="p-hello">Your knee</span><div class="p-num">51%<span>less pain overall</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. End card -->
+    <section class="scene center" data-d="2800" aria-label="Rebound">
+      <div class="copy">
+        <svg class="logo" viewBox="0 0 300 120" aria-hidden="true"><line class="ground" x1="20" y1="104" x2="120" y2="104"/><path class="arc" pathLength="100" d="M20 104 C 80 104, 110 104, 140 80 S 210 26, 262 22"/><circle class="ball" cx="268" cy="22" r="13"/></svg>
+        <p class="wordmark in l2">Rebound</p>
+        <p class="end-sub in l3">Bounce back, with the facts.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <div class="controls">
+    <button type="button" id="play" aria-pressed="true">Pause</button>
+    <button type="button" id="restart">Restart</button>
+    <div class="dots" id="dots" role="group" aria-label="Jump to scene"></div>
+  </div>
+  <p class="note">To make a video: start a screen recording (on a Mac, Shift + Command + 5), select the reel, then press Restart.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var scenes = Array.prototype.slice.call(document.querySelectorAll(".scene"));
+  var bar = document.getElementById("bar");
+  var playBtn = document.getElementById("play");
+  var dots = document.getElementById("dots");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var idx = 0, playing = true, timer = null, started = 0, remaining = 0, raf = null, hookTimers = [];
+  var total = 0, offsets = [];
+  scenes.forEach(function (s) { offsets.push(total); total += Number(s.getAttribute("data-d")); });
+
+  scenes.forEach(function (s, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = String(i + 1);
+    b.setAttribute("aria-label", "Scene " + (i + 1) + ": " + s.getAttribute("aria-label"));
+    b.addEventListener("click", function () { show(i); });
+    dots.appendChild(b);
+  });
+
+  function $(id) { return document.getElementById(id); }
+  function later(fn, ms) { hookTimers.push(setTimeout(fn, ms)); }
+  function clearHooks() { hookTimers.forEach(clearTimeout); hookTimers = []; cancelAnimationFrame(raf); }
+  function tapAt(target, phone) {
+    var t = $("tap"), r = target.getBoundingClientRect(), p = phone.getBoundingClientRect();
+    t.style.left = ((r.left + r.width / 2 - p.left) / p.width * 100) + "%";
+    t.style.top = ((r.top + r.height / 2 - p.top) / p.height * 100) + "%";
+    t.classList.remove("go"); void t.offsetWidth; t.classList.add("go");
+  }
+
+  var hooks = {
+    tap: function () {
+      var phone = $("t1").parentNode, clock = $("clock"), t0 = null, stopAt = 2.1;
+      ["t1", "t2", "t3"].forEach(function (id, i) { $(id).classList.toggle("show", i === 0); });
+      $("t-gym").classList.remove("hit"); $("t-two").classList.remove("hit");
+      clock.textContent = "0.0s";
+      function tick(ts) {
+        if (t0 === null) t0 = ts;
+        var s = Math.min(stopAt, (ts - t0) / 1000);
+        clock.textContent = s.toFixed(1) + "s";
+        if (s < stopAt) raf = requestAnimationFrame(tick);
+      }
+      later(function () { raf = requestAnimationFrame(tick); }, 350);
+      later(function () { tapAt($("t-gym"), phone); $("t-gym").classList.add("hit"); }, 900);
+      later(function () { $("t1").classList.remove("show"); $("t2").classList.add("show"); }, 1250);
+      later(function () { tapAt($("t-two"), phone); $("t-two").classList.add("hit"); }, 1900);
+      later(function () { $("t2").classList.remove("show"); $("t3").classList.add("show"); }, 2350);
+    },
+    say: function () {
+      var text = "“Leg day, pain about a three, a bit stiff”", out = $("said"), i = 0;
+      out.textContent = "";
+      ["c-gym", "c-3", "c-stiff"].forEach(function (id) { $(id).classList.remove("sel"); });
+      (function type() {
+        out.textContent = text.slice(0, i);
+        if (i++ < text.length) later(type, reduce ? 0 : 26);
+      })();
+      later(function () { $("c-gym").classList.add("sel"); }, 1500);
+      later(function () { $("c-3").classList.add("sel"); }, 1800);
+      later(function () { $("c-stiff").classList.add("sel"); }, 2100);
+    }
+  };
+
+  // Mini chart: fictional sample data, falling weekly average with green pain-free dots
+  (function drawChart() {
+    var svg = $("mini-chart"), s = "", seed = 7;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var avgs = [5.6, 5.3, 5.4, 4.2, 3.4, 2.6, 4.0, 3.0, 2.1, 1.6, 1.7, 1.2, 1.0];
+    function X(w) { return 8 + w * (184 / 12); }
+    function Y(v) { return 82 - v * 7.4; }
+    s += '<line x1="6" x2="194" y1="82" y2="82" stroke="#dedfe2" stroke-width="1"/>';
+    avgs.forEach(function (a, w) {
+      for (var k = 0; k < 6; k++) {
+        var v = Math.max(0, Math.min(10, Math.round(a + (rnd() * 3 - 1.5))));
+        if (w > 5 && rnd() < w / 26) v = 0;
+        s += '<circle cx="' + (X(w) + rnd() * 12 - 6).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="2.2" fill="' + (v === 0 ? "#0b7a50" : "#85888f") + '" style="animation-delay:' + (0.1 + w * 0.05).toFixed(2) + 's"/>';
+      }
+    });
+    s += '<path class="avg" pathLength="100" d="M' + avgs.map(function (a, w) { return X(w).toFixed(1) + " " + Y(a).toFixed(1); }).join(" L") + '"/>';
+    svg.innerHTML = s;
+  })();
+
+  function show(i) {
+    clearTimeout(timer); clearHooks();
+    idx = (i + scenes.length) % scenes.length;
+    scenes.forEach(function (s, k) {
+      if (k === idx) { s.classList.remove("on"); void s.offsetWidth; s.classList.add("on"); }
+      else s.classList.remove("on");
+      s.setAttribute("aria-hidden", String(k !== idx));
+    });
+    Array.prototype.forEach.call(dots.children, function (b, k) { b.setAttribute("aria-current", String(k === idx)); });
+    var hook = scenes[idx].getAttribute("data-hook");
+    if (hook && hooks[hook]) hooks[hook]();
+    remaining = Number(scenes[idx].getAttribute("data-d"));
+    started = performance.now();
+    if (playing) timer = setTimeout(function () { show(idx + 1); }, remaining);
+  }
+  // one progress loop for the whole reel
+  function progress() {
+    var into = playing ? performance.now() - started : Number(scenes[idx].getAttribute("data-d")) - remaining;
+    bar.style.width = Math.min(100, (offsets[idx] + Math.max(0, into)) / total * 100) + "%";
+    requestAnimationFrame(progress);
+  }
+  playBtn.addEventListener("click", function () {
+    playing = !playing;
+    playBtn.textContent = playing ? "Pause" : "Play";
+    playBtn.setAttribute("aria-pressed", String(playing));
+    if (playing) { started = performance.now(); timer = setTimeout(function () { show(idx + 1); }, remaining); }
+    else { clearTimeout(timer); remaining -= performance.now() - started; }
+  });
+  document.getElementById("restart").addEventListener("click", function () {
+    playing = true; playBtn.textContent = "Pause"; playBtn.setAttribute("aria-pressed", "true"); show(0);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.target.tagName === "BUTTON" && (e.key === " " || e.key === "Enter")) return;
+    if (e.key === " ") { e.preventDefault(); playBtn.click(); }
+    if (e.key === "ArrowRight") show(idx + 1);
+    if (e.key === "ArrowLeft") show(idx - 1);
+  });
+  show(0);
+  requestAnimationFrame(progress);
+})();
+</script>
+</body>
+</html>
