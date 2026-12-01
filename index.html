@@ -347,6 +347,22 @@
     .readout { margin: 8px 0 0; color: var(--muted); min-height: 1.3em; }
     .learned { color: var(--good); font-weight: 500; }
 
+
+    /* Early signs */
+    .sign { background: var(--banner); color: var(--banner-text); border-radius: var(--r-lg); padding: 16px; margin: 0 0 10px; }
+    .sign-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .sign-head .ti { font-size: 1.2rem; }
+    .sign-title { font-size: 1.35rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; margin: 8px 0 6px; }
+    .sign p { margin: 0 0 6px; }
+    .sign .s-why, .sign .s-act { font-size: 0.88rem; }
+    .sign .row { margin-top: 10px; }
+    .sign .btn { background: color-mix(in srgb, var(--banner-text) 12%, transparent); color: var(--banner-text); }
+    .signs-list { list-style: none; margin: 12px 0; padding: 0; }
+    .signs-list li { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent); }
+    .signs-list li:first-child { border-top: 0; }
+    .signs-list .ti { font-size: 1.3rem; flex: none; margin-top: 2px; }
+    .signs-list b { display: block; font-weight: 500; }
+
     /* This week card */
     .wk { display: flex; flex-wrap: wrap; gap: 14px 0; margin-top: 14px; }
     .wk-item { flex: 1 1 6rem; display: flex; flex-direction: column; padding-right: 10px; }
@@ -359,7 +375,7 @@
     .more-acts { margin-top: 12px; }
     @media (prefers-contrast: more) {
       :root { --muted: #3d4046; --chip-line: #3d4046; }
-      .card, .panel, .stat, .tile, .pain, .pain-zero, .facts li, .points li, .tabbar { outline: 1.5px solid var(--chip-line); outline-offset: -1.5px; }
+      .card, .panel, .stat, .tile, .pain, .pain-zero, .facts li, .points li, .tabbar, .sign { outline: 1.5px solid var(--chip-line); outline-offset: -1.5px; }
     }
     @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
       :root { --muted: #d0d2d7; --chip-line: #d0d2d7; }
@@ -484,6 +500,17 @@
     </div>
     <div id="home-toast" class="toast" role="status" aria-live="polite" hidden></div>
     <div id="home-banner" class="banner" hidden>Showing fictional sample data.</div>
+    <section class="sign" id="home-sign" hidden aria-labelledby="sign-title">
+      <div class="sign-head"><i class="ti ti-alert-triangle" aria-hidden="true"></i>Early sign</div>
+      <h2 class="sign-title" id="sign-title"></h2>
+      <p id="sign-detail"></p>
+      <p class="s-why" id="sign-why"></p>
+      <p class="s-act">This might be worth mentioning to a physio. Rebound spots patterns; it doesn't diagnose.</p>
+      <div class="row">
+        <button type="button" class="btn btn-small" data-go="history">See the pattern</button>
+        <button type="button" class="btn btn-small" id="sign-dismiss">Hide this</button>
+      </div>
+    </section>
 
     <div class="card" id="home-empty" hidden>
       <div class="c-head">Your week fills in here</div>
@@ -664,6 +691,11 @@
     <p class="eyebrow" id="hist-kicker"></p>
     <h2 class="display" id="hist-title" tabindex="-1" style="margin-bottom:6px"></h2>
     <p class="lead" id="hist-sub" style="margin-bottom:18px"></p>
+    <section class="panel" id="hist-signs" hidden aria-labelledby="signs-title">
+      <h3 id="signs-title">Early signs</h3>
+      <ul class="signs-list" id="signs-list"></ul>
+      <p class="small" style="margin:0">Rebound looks for pain creeping up, one activity standing out, fewer pain-free sessions and sudden jumps. It only flags a pattern with enough entries behind it. Not medical advice.</p>
+    </section>
 
     <div class="card">
       <span class="c-head">Pain after each session</span>
@@ -691,6 +723,7 @@
       <p class="small" style="margin:6px 0 12px">Load 3 months of made-up sessions to see how Rebound looks over time. Your own entries are kept.</p>
       <div class="row">
         <button type="button" class="btn btn-small btn-ink" id="demo-load">Load sample data</button>
+        <button type="button" class="btn btn-small btn-ink" id="demo-flare">Load example with an early sign</button>
         <button type="button" class="btn btn-small btn-danger" id="demo-clear" style="background:var(--card-2)">Clear sample data</button>
       </div>
       <div class="row" style="margin-top:10px">
@@ -1059,6 +1092,131 @@
     return taught;
   }
 
+
+  // ---------- Early signs: notice a problem building, facts only ----------
+  var DISMISS_KEY = "rebound.dismissed.v1";
+  var PLURAL_ACT = { Gym: "gym sessions", "Home strength": "home strength sessions", Run: "runs", Walk: "walks", Cycling: "rides",
+    Swimming: "swims", Hiking: "hikes", Other: "other activities" };
+  function actPlural(a) { return PLURAL_ACT[a] || a.toLowerCase() + " sessions"; }
+  var SINGLE_ACT = { Gym: "the gym", "Home strength": "home strength", Run: "a run", Walk: "a walk", Cycling: "a ride",
+    Swimming: "a swim", Hiking: "a hike", Other: "another activity" };
+  function actSingle(a) { return SINGLE_ACT[a] || a.toLowerCase(); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function avgSev(l) { return l.length ? l.reduce(function (a, e) { return a + e.severity; }, 0) / l.length : null; }
+  function between(from, to) { return entries.filter(function (e) { return e.ts > from && e.ts <= to; }); }
+  function ofAct(l, a) { return l.filter(function (e) { return e.activity === a; }); }
+  function freeShare(l) { return l.filter(function (e) { return e.severity === 0; }).length / l.length; }
+
+  function earlySigns(now) {
+    var out = [], r1 = round1;
+    if (entries.length < 6) return out;
+
+    // 1. Pain creeping up: three weeks in a row, each with at least two sessions
+    var aw = allWeeks(now).slice(-3);
+    if (aw.length === 3 && aw.every(function (b) { return b.items.length >= 2; })) {
+      var a = aw[0].avg, b = aw[1].avg, c = aw[2].avg;
+      if (b - a >= 0.3 && c - b >= 0.3 && c - a >= 1) {
+        out.push({ id: "creep", level: 3, icon: "ti-trending-up", title: "Pain has gone up 3 weeks in a row",
+          detail: "Weekly average pain: " + r1(a) + " → " + r1(b) + " → " + r1(c) + " out of 10.",
+          why: "Based on " + (aw[0].items.length + aw[1].items.length + aw[2].items.length) + " sessions over the last 3 weeks." });
+      }
+    }
+
+    // 2a. One activity getting worse: last 2 weeks against the 4 before
+    var recent = between(now - 14 * DAY, now), before = between(now - 42 * DAY, now - 14 * DAY);
+    var rising = {};
+    Object.keys(recent.reduce(function (m, e) { m[e.activity] = 1; return m; }, {})).forEach(function (act) {
+      var r = ofAct(recent, act), p = ofAct(before, act);
+      if (r.length < 3 || p.length < 2) return;
+      var ar = avgSev(r), ap = avgSev(p);
+      // more than one bad day: at least two recent sessions clearly above the earlier level
+      var high = r.filter(function (e) { return e.severity >= ap + 1; }).length;
+      if (ar - ap >= 1.5 && ar >= 3 && high >= 2) {
+        rising[act] = 1;
+        out.push({ id: "act-up:" + act, level: 2, icon: iconFor(act), title: "Pain after " + actPlural(act) + " is rising",
+          detail: "From " + r1(ap) + " to " + r1(ar) + " out of 10 on average, comparing the last 2 weeks with the 4 weeks before.",
+          why: "Based on " + (r.length + p.length) + " " + actPlural(act) + "." });
+      }
+    });
+
+    // 2b. One activity standing out against everything else in the last 4 weeks
+    var last28 = between(now - 28 * DAY, now);
+    Object.keys(last28.reduce(function (m, e) { m[e.activity] = 1; return m; }, {})).forEach(function (act) {
+      if (rising[act]) return;
+      var mine = ofAct(last28, act), rest = last28.filter(function (e) { return e.activity !== act; });
+      if (mine.length < 3 || rest.length < 3) return;
+      var am = avgSev(mine), ao = avgSev(rest);
+      if (am - ao >= 2 && am >= 3) {
+        out.push({ id: "act-high:" + act, level: 1, icon: iconFor(act), title: cap(actPlural(act)) + " hurt more than your other activities",
+          detail: "Average pain after " + actPlural(act) + ": " + r1(am) + " out of 10, compared with " + r1(ao) + " for everything else.",
+          why: "Based on " + last28.length + " sessions in the last 4 weeks." });
+      }
+    });
+
+    // 3. Fewer good days
+    if (recent.length >= 4 && before.length >= 5) {
+      var sp = freeShare(recent), bp = freeShare(before);
+      if (bp >= 0.3 && sp <= bp / 2) {
+        out.push({ id: "fewer-free", level: 1, icon: "ti-mood-happy", title: "Fewer pain-free sessions lately",
+          detail: Math.round(sp * 100) + "% of sessions in the last 2 weeks were pain-free, down from " + Math.round(bp * 100) + "% in the 4 weeks before.",
+          why: "Based on " + (recent.length + before.length) + " sessions over 6 weeks." });
+      }
+    }
+
+    // 4. A sudden jump this week, compared with the usual level
+    var base = between(now - 35 * DAY, now - 7 * DAY);
+    if (base.length >= 5) {
+      var ab = avgSev(base);
+      var wk7 = between(now - 7 * DAY, now).sort(function (x, y) { return x.ts - y.ts; });
+      var spike = wk7.filter(function (e) { return e.severity >= Math.max(5, ab + 3); })[0];
+      if (spike) {
+        var follow = wk7.filter(function (e) { return e.ts > spike.ts && e.severity >= ab + 2; }).length;
+        out.push({ id: "jump", level: follow ? 3 : 1, icon: "ti-alert-circle",
+          title: "A big jump after " + actSingle(spike.activity) + " on " + new Date(spike.ts).toLocaleDateString(undefined, { weekday: "long" }),
+          detail: "Pain " + spike.severity + " out of 10, when your usual is around " + r1(ab) + (follow ? ", and it has stayed higher since." : "."),
+          why: "Compared with your " + base.length + " sessions in the 4 weeks before." });
+      }
+    }
+    return out.sort(function (x, y) { return y.level - x.level; });
+  }
+
+  function signKey(s) { return s.id + "|" + s.detail; }
+  function dismissedSigns() { var d = getJSON(DISMISS_KEY, []); return Array.isArray(d) ? d : []; }
+  var homeSign = null;
+  function renderSign(now) {
+    var hid = dismissedSigns();
+    homeSign = earlySigns(now).filter(function (s) { return hid.indexOf(signKey(s)) === -1; })[0] || null;
+    $("home-sign").hidden = !homeSign;
+    if (!homeSign) return;
+    $("sign-title").textContent = homeSign.title;
+    $("sign-detail").textContent = homeSign.detail;
+    $("sign-why").textContent = homeSign.why;
+  }
+  function renderSignsList(now) {
+    var list = earlySigns(now), hid = dismissedSigns();
+    $("hist-signs").hidden = !list.length;
+    var ul = $("signs-list");
+    ul.textContent = "";
+    list.forEach(function (s) {
+      var li = el("li");
+      li.appendChild(icon(s.icon));
+      var bd = el("div");
+      bd.appendChild(el("b", null, s.title));
+      bd.appendChild(el("div", null, s.detail));
+      bd.appendChild(el("div", "small", s.why + (hid.indexOf(signKey(s)) !== -1 ? " Hidden from Home." : "")));
+      li.appendChild(bd);
+      ul.appendChild(li);
+    });
+  }
+  $("sign-dismiss").addEventListener("click", function () {
+    if (!homeSign) return;
+    var d = dismissedSigns();
+    d.push(signKey(homeSign));
+    setJSON(DISMISS_KEY, d.slice(-50));
+    renderSign(Date.now());
+    showToast("Hidden from Home. You'll still find it in History.");
+  });
+
   // ---------- Navigation ----------
   var VIEWS = ["welcome", "setup-name", "setup", "setup-acts", "install", "home", "log1", "voice", "confirm", "log2", "saved", "detail", "history"];
   var tabbar = $("tabbar");
@@ -1341,6 +1499,7 @@
     $("hero-title").textContent = s.title;
     $("hero-sub").textContent = s.sub;
 
+    renderSign(now);
     $("home-empty").hidden = has;
     $("home-full").hidden = !has;
     if (!has) return;
@@ -1762,6 +1921,7 @@
     var inRange = entries.filter(function (e) { return e.ts >= from && e.ts <= now; })
                          .sort(function (a, b) { return b.ts - a.ts; });
     $("hist-banner").hidden = !entries.some(function (e) { return e.demo; });
+    renderSignsList(now);
 
     var bks = buckets(inRange, days, now);
     var label = days === 30 ? "the last 30 days" : "the last 3 months";
@@ -1836,7 +1996,7 @@
   }
 
   // ---------- Demo data (fictional) ----------
-  function makeDemo(now) {
+  function makeDemo(now, flare) {
     var seed = 20261201;
     function rnd() {
       seed = (seed + 0x6D2B79F5) | 0;
@@ -1869,7 +2029,14 @@
         var rough = d >= 40 && d <= 46;
         if (rough) sev += 1.5;
         sev = Math.max(0, Math.min(10, Math.round(sev)));
-        if (!rough && rnd() < 0.3 * ease) sev = 0;
+        var freeRoll = rnd();
+        var flaring = flare && d <= 21;
+        if (!rough && freeRoll < 0.3 * ease && !(flaring && act !== "Walk")) sev = 0;
+        if (flaring) {
+          var k = (22 - d) / 21;
+          if (act === "Run") sev = Math.min(10, Math.round(sev + 0.5 + 3 * k));
+          else if (act === "Gym") sev = Math.min(10, Math.round(sev + 1.5 * k));
+        }
         var types = sev >= 6 ? [pick(["Sharp", "Swollen"])] : sev >= 3 ? ["Ache"] : sev >= 1 ? ["Stiff"] : [];
         var bandName = sev >= 6 ? "high" : sev >= 3 ? "mid" : sev >= 1 ? "low" : "zero";
         var dt = new Date(today);
@@ -1883,8 +2050,8 @@
     }
     return out;
   }
-  function loadDemo() {
-    var demo = makeDemo(Date.now());
+  function loadDemo(flare) {
+    var demo = makeDemo(Date.now(), flare);
     entries = entries.filter(function (e) { return !e.demo; }).concat(demo);
     saveEntries();
     return demo.length;
@@ -1895,6 +2062,12 @@
     $("demo-status").textContent = "Loaded " + n + " sample sessions. Showing 3 months.";
     setRange(91);
     window.scrollTo(0, 0);
+  });
+  $("demo-flare").addEventListener("click", function () {
+    removeItem(DISMISS_KEY);
+    var n = loadDemo(true);
+    $("demo-status").textContent = "Loaded " + n + " sample sessions where runs start hurting more in the last 3 weeks.";
+    go("home");
   });
   $("demo-clear").addEventListener("click", function () {
     var before = entries.length;
@@ -1908,7 +2081,7 @@
   // Full reset for demos: back to a brand-new, empty Rebound
   $("reset-all").addEventListener("click", function () {
     if (!window.confirm("Reset Rebound? This deletes every entry on this device, including your own, and starts again from the welcome screen. It can't be undone.")) return;
-    [KEY, LOC_KEY, ONB_KEY, NAME_KEY, ACT_KEY, LEARN_KEY, MY_KEY].forEach(removeItem);
+    [KEY, LOC_KEY, ONB_KEY, NAME_KEY, ACT_KEY, LEARN_KEY, MY_KEY, DISMISS_KEY].forEach(removeItem);
     saSel = null; $("inj-heard").textContent = "";
     parsed = null; voiceText.value = "";
     entries = [];
