@@ -2,23 +2,64 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hello World</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rebound</title>
+  <meta name="description" content="Log pain after activity in seconds and see your recovery over time.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rebound">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" href="icon-180.png">
   <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #f1f4f4;
+      --text: #111111;
+      --muted: #4b5563;
+      --border: #c9cfd4;
+      --accent: #0f766e;
+      --accent-text: #ffffff;
+      --rehab: #6d28d9;
+      --dot: #9aa3ad;
+      --danger: #b91c1c;
+      --banner: #fff7e0;
+      --banner-text: #5c3d00;
+      --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111111;
+        --surface: #1c1c1e;
+        --surface-2: #2a2a2d;
+        --text: #f5f5f5;
+        --muted: #b4b4bc;
+        --border: #4a4a52;
+        --accent: #2dd4bf;
+        --accent-text: #042f2e;
+        --rehab: #b9a2ff;
+        --dot: #6f6f78;
+        --danger: #fca5a5;
+        --banner: #3a2f12;
+        --banner-text: #ffe7a8;
+      }
+    }
+    /* Follow iPhone "Larger Text" settings */
+    @supports (font: -apple-system-body) {
+      html { font: -apple-system-body; }
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      font-family: system-ui, sans-serif;
-      background: #fff;
-      color: #111;
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.4;
+      background: var(--bg);
+      color: var(--text);
       animation: drift-light 40s ease-in-out infinite;
     }
-    /* Slow, gentle colour shift: warm, cool, lavender, back to white */
     @keyframes drift-light {
       0%, 100% { background-color: #ffffff; }
       25%      { background-color: #fdf3e7; }
@@ -31,37 +72,694 @@
       50%      { background-color: #0f171b; }
       75%      { background-color: #17121f; }
     }
-    h1 { margin: 0; }
-    .qr {
-      width: 120px;
-      height: 120px;
-      padding: 8px;
-      background: #fff; /* always light so phones can scan it */
-      border-radius: 8px;
-    }
-    .qr svg { display: block; width: 100%; height: 100%; }
-    .qr-label { margin: 0; font-size: 14px; opacity: 0.7; }
     @media (prefers-color-scheme: dark) {
-      body { background: #111; color: #f5f5f5; animation-name: drift-dark; }
+      body { animation-name: drift-dark; }
     }
-    /* Respect people who turn off motion in their device settings */
     @media (prefers-reduced-motion: reduce) {
       body { animation: none; }
     }
+
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+               calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .brand { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+
+    .tabs { display: flex; gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 999px; }
+    .tabs button {
+      min-height: 44px; min-width: 88px; padding: 0 16px;
+      border: 0; border-radius: 999px; background: transparent; color: var(--text);
+      font: inherit; font-weight: 600; cursor: pointer;
+    }
+    .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    h2 { font-size: 1.25rem; margin: 0 0 12px; }
+    fieldset { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+    legend, .field-label { font-weight: 700; margin-bottom: 8px; padding: 0; display: block; }
+    .hint { color: var(--muted); font-weight: 400; font-size: 0.9em; }
+
+    /* Visually hidden but still read by VoiceOver */
+    .vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 48px; padding: 0 18px;
+      border: 2px solid var(--border); border-radius: 999px;
+      background: var(--surface); color: var(--text);
+      font-weight: 600; cursor: pointer; user-select: none;
+    }
+    input:checked + .chip { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    input:checked + .chip::before { content: "✓\00a0"; }
+    input:focus-visible + .chip, input:focus-visible + .sev { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    .sev-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    .sev {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 58px; padding: 4px 2px;
+      border: 2px solid var(--border); border-radius: 12px;
+      background: var(--surface); color: var(--text); cursor: pointer; user-select: none;
+      text-align: center;
+    }
+    .sev .num { font-size: 1.3rem; font-weight: 800; line-height: 1.1; }
+    .sev .word { font-size: 0.62rem; color: var(--muted); overflow-wrap: anywhere; }
+    input:checked + .sev { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    input:checked + .sev .word { color: var(--accent-text); }
+    .readout { margin: 10px 0 0; font-weight: 600; min-height: 1.4em; }
+
+    input[type="text"] {
+      width: 100%; min-height: 48px; padding: 10px 12px;
+      border: 2px solid var(--border); border-radius: 12px;
+      background: var(--surface); color: var(--text); font: inherit;
+    }
+    input[type="text"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 48px; padding: 0 18px;
+      border: 2px solid var(--accent); border-radius: 12px;
+      background: transparent; color: var(--text); font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary { width: 100%; min-height: 58px; font-size: 1.15rem; background: var(--accent); color: var(--accent-text); }
+    .btn-small { min-height: 44px; padding: 0 12px; font-size: 0.9rem; border-color: var(--border); }
+    .btn-danger { color: var(--danger); border-color: var(--border); }
+    .btn:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+
+    .status { margin-top: 12px; min-height: 1.4em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 600; }
+
+    .banner { background: var(--banner); color: var(--banner-text); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; font-weight: 600; }
+
+    .summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+    .stat { background: var(--surface-2); border-radius: 12px; padding: 12px; margin: 0; }
+    .stat dt { color: var(--muted); font-size: 0.85rem; }
+    .stat dd { margin: 2px 0 0; font-size: 1.35rem; font-weight: 800; overflow-wrap: anywhere; }
+
+    figure { margin: 0; }
+    .chart svg { width: 100%; height: auto; display: block; }
+    .chart .grid { stroke: var(--border); stroke-width: 1; }
+    .chart .axis { fill: var(--muted); font-size: 10px; }
+    .chart .dot { fill: var(--dot); }
+    .chart .avg { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+    .chart .avgpt { fill: var(--accent); }
+    .chart .val { fill: var(--text); font-size: 9.5px; font-weight: 700; }
+    .chart .bar { fill: var(--rehab); }
+    .chart figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+
+    .list { list-style: none; padding: 0; margin: 0; }
+    .entry { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--border); }
+    .entry:first-child { border-top: 0; }
+    .entry .score {
+      flex: none; width: 56px; text-align: center; border-radius: 12px; padding: 6px 2px;
+      background: var(--surface-2);
+    }
+    .entry .score b { display: block; font-size: 1.3rem; line-height: 1.1; }
+    .entry .score small { font-size: 0.65rem; color: var(--muted); }
+    .entry .body { flex: 1; min-width: 0; }
+    .entry .title { font-weight: 700; }
+    .entry .meta { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+    .entry .note { margin-top: 2px; overflow-wrap: anywhere; }
+    .tag-demo { font-size: 0.7rem; font-weight: 700; border: 1px solid var(--border); border-radius: 6px; padding: 0 5px; margin-left: 4px; color: var(--muted); }
+    .empty { color: var(--muted); margin: 0; }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row .btn { flex: 1 1 160px; }
+
+    footer { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+    footer p { margin: 0 0 8px; }
+    .qr-block { display: none; align-items: center; gap: 12px; margin-top: 12px; }
+    .qr { width: 96px; height: 96px; padding: 6px; background: #fff; border-radius: 8px; flex: none; }
+    .qr svg { display: block; width: 100%; height: 100%; }
+    @media (min-width: 760px) { .qr-block { display: flex; } }
   </style>
 </head>
 <body>
-  <h1>Hello World</h1>
-  <div class="qr" id="qr" role="img" aria-label="QR code linking to this page"></div>
-  <p class="qr-label">Scan to open on your phone</p>
+<div class="wrap">
+  <header>
+    <h1 class="brand">Re<span>bound</span></h1>
+    <nav class="tabs" aria-label="Screens">
+      <button type="button" id="tab-log" aria-pressed="true" aria-controls="screen-log">Log</button>
+      <button type="button" id="tab-history" aria-pressed="false" aria-controls="screen-history">History</button>
+    </nav>
+  </header>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <script>
-    var liveUrl = "https://tombutterfield01-star.github.io/hackday/";
-    var qr = qrcode(0, "M");
-    qr.addData(liveUrl);
-    qr.make();
-    document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-  </script>
+  <div id="demo-banner" class="banner" hidden>Showing fictional sample data. It isn't real and isn't medical data.</div>
+
+  <!-- LOG SCREEN -->
+  <main id="screen-log">
+    <form id="log-form" class="card" novalidate>
+      <h2>How did it feel?</h2>
+
+      <fieldset>
+        <legend>Activity</legend>
+        <div class="chips">
+          <input type="radio" class="vh" name="activity" id="act-gym" value="Gym"><label class="chip" for="act-gym">Gym</label>
+          <input type="radio" class="vh" name="activity" id="act-run" value="Run"><label class="chip" for="act-run">Run</label>
+          <input type="radio" class="vh" name="activity" id="act-walk" value="Walk"><label class="chip" for="act-walk">Walk</label>
+          <input type="radio" class="vh" name="activity" id="act-rehab" value="Rehab"><label class="chip" for="act-rehab">Rehab</label>
+          <input type="radio" class="vh" name="activity" id="act-other" value="Other"><label class="chip" for="act-other">Other</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pain afterwards <span class="hint">0 = none, 10 = worst</span></legend>
+        <div class="sev-grid" id="sev-grid"></div>
+        <p class="readout" id="sev-readout" aria-live="polite"></p>
+      </fieldset>
+
+      <div style="margin-bottom:18px">
+        <label class="field-label" for="where">Where</label>
+        <input type="text" id="where" autocomplete="off" maxlength="60">
+      </div>
+
+      <fieldset>
+        <legend>Type <span class="hint">optional</span></legend>
+        <div class="chips">
+          <input type="checkbox" class="vh" name="type" id="type-sharp" value="Sharp"><label class="chip" for="type-sharp">Sharp</label>
+          <input type="checkbox" class="vh" name="type" id="type-ache" value="Ache"><label class="chip" for="type-ache">Ache</label>
+          <input type="checkbox" class="vh" name="type" id="type-stiff" value="Stiff"><label class="chip" for="type-stiff">Stiff</label>
+          <input type="checkbox" class="vh" name="type" id="type-swollen" value="Swollen"><label class="chip" for="type-swollen">Swollen</label>
+        </div>
+      </fieldset>
+
+      <div style="margin-bottom:18px">
+        <label class="field-label" for="note">Note <span class="hint">optional</span></label>
+        <input type="text" id="note" autocomplete="off" maxlength="140" placeholder="e.g. Squats felt heavy">
+      </div>
+
+      <button type="submit" class="btn btn-primary">Save</button>
+      <div class="status" id="log-status" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+
+  <!-- HISTORY SCREEN -->
+  <section id="screen-history" hidden aria-labelledby="history-heading">
+    <div class="card">
+      <h2 id="history-heading">History</h2>
+      <fieldset style="margin-bottom:14px">
+        <legend class="vh">Time range</legend>
+        <div class="chips">
+          <input type="radio" class="vh" name="range" id="range-30" value="30" checked><label class="chip" for="range-30">30 days</label>
+          <input type="radio" class="vh" name="range" id="range-91" value="91"><label class="chip" for="range-91">3 months</label>
+        </div>
+      </fieldset>
+      <dl class="summary" id="summary"></dl>
+    </div>
+
+    <div class="card chart">
+      <h2>Pain and rehab over time</h2>
+      <figure>
+        <div id="chart"></div>
+        <figcaption id="chart-caption"></figcaption>
+      </figure>
+      <table class="vh" id="chart-table"></table>
+    </div>
+
+    <div class="card">
+      <h2>Sessions</h2>
+      <ul class="list" id="list"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Demo</h2>
+      <p class="empty" style="margin-bottom:12px">Load 3 months of made-up sessions to see how Rebound looks over time. Your own entries are kept.</p>
+      <div class="row">
+        <button type="button" class="btn btn-small" id="demo-load">Load sample data</button>
+        <button type="button" class="btn btn-small btn-danger" id="demo-clear">Clear sample data</button>
+      </div>
+      <div class="status" id="demo-status" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Not medical advice.</strong> Rebound shows what you logged, not a diagnosis. See a professional if you're worried.</p>
+    <p>Your entries are saved only in this browser on this device. There's no account, and nothing is uploaded.</p>
+    <div class="qr-block">
+      <div class="qr" id="qr" role="img" aria-label="QR code to open Rebound on your phone"></div>
+      <p>Scan to open Rebound on your phone.</p>
+    </div>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var DAY = 86400000;
+  var KEY = "rebound.entries.v1";
+  var LOC_KEY = "rebound.location.v1";
+  var DEFAULT_LOC = "Left knee, inside";
+  var LIVE_URL = "https://tombutterfield01-star.github.io/hackday/";
+
+  // ---------- Storage (this device only) ----------
+  function loadEntries() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function saveEntries() {
+    try { localStorage.setItem(KEY, JSON.stringify(entries)); return true; }
+    catch (e) { return false; }
+  }
+  function loadLocation() {
+    try { return localStorage.getItem(LOC_KEY) || DEFAULT_LOC; } catch (e) { return DEFAULT_LOC; }
+  }
+  function saveLocation(v) {
+    try { localStorage.setItem(LOC_KEY, v); } catch (e) {}
+  }
+
+  var entries = loadEntries();
+
+  // ---------- Helpers ----------
+  function word(n) {
+    if (n === 0) return "None";
+    if (n <= 3) return "Mild";
+    if (n <= 6) return "Moderate";
+    if (n <= 8) return "Severe";
+    return "Worst";
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function fmtDate(ts) {
+    return new Date(ts).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  }
+  function fmtTime(ts) {
+    return new Date(ts).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+  function fmtShort(ts) {
+    return new Date(ts).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function round1(n) { return Math.round(n * 10) / 10; }
+
+  // ---------- Tabs ----------
+  var tabLog = document.getElementById("tab-log");
+  var tabHistory = document.getElementById("tab-history");
+  var screenLog = document.getElementById("screen-log");
+  var screenHistory = document.getElementById("screen-history");
+
+  function show(which) {
+    var isLog = which === "log";
+    screenLog.hidden = !isLog;
+    screenHistory.hidden = isLog;
+    tabLog.setAttribute("aria-pressed", String(isLog));
+    tabHistory.setAttribute("aria-pressed", String(!isLog));
+    if (!isLog) renderHistory();
+    window.scrollTo(0, 0);
+  }
+  tabLog.addEventListener("click", function () { show("log"); });
+  tabHistory.addEventListener("click", function () { show("history"); });
+
+  // ---------- Log screen ----------
+  var form = document.getElementById("log-form");
+  var sevGrid = document.getElementById("sev-grid");
+  var sevReadout = document.getElementById("sev-readout");
+  var whereInput = document.getElementById("where");
+  var noteInput = document.getElementById("note");
+  var logStatus = document.getElementById("log-status");
+
+  for (var n = 0; n <= 10; n++) {
+    var input = document.createElement("input");
+    input.type = "radio"; input.className = "vh"; input.name = "severity";
+    input.id = "sev-" + n; input.value = String(n);
+    var label = document.createElement("label");
+    label.className = "sev"; label.htmlFor = input.id;
+    label.appendChild(el("span", "num", String(n)));
+    label.appendChild(el("span", "word", word(n)));
+    sevGrid.appendChild(input);
+    sevGrid.appendChild(label);
+  }
+  sevGrid.addEventListener("change", function (e) {
+    var v = Number(e.target.value);
+    sevReadout.textContent = "Pain " + v + " out of 10: " + word(v);
+  });
+
+  whereInput.value = loadLocation();
+
+  function checkedValue(name) {
+    var c = form.querySelector('input[name="' + name + '"]:checked');
+    return c ? c.value : "";
+  }
+
+  function setStatus(target, message, action) {
+    target.textContent = "";
+    target.appendChild(el("span", null, message));
+    if (action) {
+      var b = el("button", "btn btn-small", action.label);
+      b.type = "button";
+      b.addEventListener("click", action.run);
+      target.appendChild(b);
+    }
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var activity = checkedValue("activity");
+    var sevRaw = checkedValue("severity");
+    if (!activity || sevRaw === "") {
+      setStatus(logStatus, !activity ? "Pick an activity first." : "Pick a pain level first.");
+      return;
+    }
+    var types = Array.prototype.map.call(
+      form.querySelectorAll('input[name="type"]:checked'), function (i) { return i.value; });
+    var entry = {
+      id: uid(),
+      ts: Date.now(),
+      activity: activity,
+      severity: Number(sevRaw),
+      location: whereInput.value.trim() || DEFAULT_LOC,
+      types: types,
+      note: noteInput.value.trim().slice(0, 140)
+    };
+    entries.push(entry);
+    var ok = saveEntries();
+    saveLocation(entry.location);
+    whereInput.value = entry.location;
+
+    // Reset for next time, keep the location
+    Array.prototype.forEach.call(form.querySelectorAll('input[type="radio"], input[type="checkbox"]'),
+      function (i) { i.checked = false; });
+    noteInput.value = "";
+    sevReadout.textContent = "";
+
+    var msg = (ok ? "Saved: " : "Saved for now, but this browser won't keep it: ") +
+      entry.activity + ", pain " + entry.severity + " (" + word(entry.severity) + ").";
+    setStatus(logStatus, msg, {
+      label: "Undo",
+      run: function () {
+        entries = entries.filter(function (x) { return x.id !== entry.id; });
+        saveEntries();
+        setStatus(logStatus, "Removed that entry.");
+      }
+    });
+  });
+
+  // ---------- History screen ----------
+  var summaryEl = document.getElementById("summary");
+  var chartEl = document.getElementById("chart");
+  var captionEl = document.getElementById("chart-caption");
+  var tableEl = document.getElementById("chart-table");
+  var listEl = document.getElementById("list");
+  var banner = document.getElementById("demo-banner");
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="range"]'), function (r) {
+    r.addEventListener("change", renderHistory);
+  });
+  function rangeDays() { return Number(checkedValue("range") || 30); }
+
+  function stat(label, value) {
+    var d = el("div", "stat");
+    d.appendChild(el("dt", null, label));
+    d.appendChild(el("dd", null, value));
+    return d;
+  }
+
+  function summarise(list, days, now) {
+    var count = list.length;
+    var withPain = list.filter(function (e) { return e.severity > 0; }).length;
+    var total = list.reduce(function (a, e) { return a + e.severity; }, 0);
+
+    var byAct = {};
+    list.forEach(function (e) {
+      byAct[e.activity] = byAct[e.activity] || { sum: 0, n: 0 };
+      byAct[e.activity].sum += e.severity; byAct[e.activity].n += 1;
+    });
+    var worst = null;
+    Object.keys(byAct).forEach(function (k) {
+      var avg = byAct[k].sum / byAct[k].n;
+      if (avg > 0 && (!worst || avg > worst.avg)) worst = { name: k, avg: avg };
+    });
+
+    var firstInRange = list.reduce(function (m, e) { return Math.min(m, e.ts); }, now);
+    var spanDays = Math.max(7, Math.min(days, (now - firstInRange) / DAY));
+    var rehab = list.filter(function (e) { return e.activity === "Rehab"; }).length;
+
+    var firstEver = entries.reduce(function (m, e) { return Math.min(m, e.ts); }, now);
+
+    return {
+      count: count,
+      pctPain: count ? Math.round(withPain / count * 100) : 0,
+      avg: count ? round1(total / count) : 0,
+      worst: worst,
+      rehabPerWeek: round1(rehab / (spanDays / 7)),
+      daysSinceFirst: entries.length ? Math.floor((now - firstEver) / DAY) : 0
+    };
+  }
+
+  function buckets(list, days, now) {
+    var start = now - days * DAY;
+    var nb = Math.ceil(days / 7);
+    var out = [];
+    for (var k = nb - 1; k >= 0; k--) {
+      var end = now - k * 7 * DAY;
+      var st = Math.max(start, end - 7 * DAY);
+      var items = list.filter(function (e) { return e.ts >= st && (k === 0 ? e.ts <= end : e.ts < end); });
+      var sum = items.reduce(function (a, e) { return a + e.severity; }, 0);
+      out.push({
+        st: st, end: end, items: items,
+        avg: items.length ? sum / items.length : null,
+        rehab: items.filter(function (e) { return e.activity === "Rehab"; }).length
+      });
+    }
+    return out;
+  }
+
+  function chartSVG(list, bks, days, now) {
+    var W = 360, H = 238, L = 30, R = 350, T = 24, B = 140, BT = 180, BB = 216;
+    var start = now - days * DAY;
+    function X(ts) { return L + (ts - start) / (now - start) * (R - L); }
+    function Y(s) { return B - (s / 10) * (B - T); }
+    var f = function (v) { return v.toFixed(1); };
+
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">';
+    s += '<text class="axis" x="' + L + '" y="12">Pain after activity (0 to 10)</text>';
+    [0, 5, 10].forEach(function (v) {
+      s += '<line class="grid" x1="' + L + '" x2="' + R + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/>';
+      s += '<text class="axis" x="' + (L - 6) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end">' + v + '</text>';
+    });
+
+    list.forEach(function (e) {
+      s += '<circle class="dot" cx="' + f(X(e.ts)) + '" cy="' + f(Y(e.severity)) + '" r="2.6"/>';
+    });
+
+    bks.forEach(function (b) { b.cx = X((b.st + b.end) / 2); });
+    var d = "", pen = false;
+    bks.forEach(function (b) {
+      if (b.avg == null) { pen = false; return; }
+      d += (pen ? "L" : "M") + f(b.cx) + " " + f(Y(b.avg)) + " ";
+      pen = true;
+    });
+    if (d) s += '<path class="avg" d="' + d + '"/>';
+    bks.forEach(function (b) {
+      if (b.avg == null) return;
+      s += '<circle class="avgpt" cx="' + f(b.cx) + '" cy="' + f(Y(b.avg)) + '" r="3.5"/>';
+      s += '<text class="val" x="' + f(b.cx) + '" y="' + f(Y(b.avg) - 7) + '" text-anchor="middle">' + b.avg.toFixed(1) + '</text>';
+    });
+
+    var maxR = Math.max(4, Math.max.apply(null, bks.map(function (b) { return b.rehab; })));
+    var bw = (R - L) / bks.length * 0.55;
+    s += '<text class="axis" x="' + L + '" y="' + (BT - 12) + '">Rehab sessions per week</text>';
+    bks.forEach(function (b) {
+      var h = b.rehab / maxR * (BB - BT);
+      s += '<rect class="bar" x="' + f(b.cx - bw / 2) + '" y="' + f(BB - h) + '" width="' + f(bw) + '" height="' + f(h) + '" rx="2"/>';
+      s += '<text class="val" x="' + f(b.cx) + '" y="' + f(BB - h - 3) + '" text-anchor="middle">' + b.rehab + '</text>';
+    });
+    s += '<line class="grid" x1="' + L + '" x2="' + R + '" y1="' + BB + '" y2="' + BB + '"/>';
+    s += '<text class="axis" x="' + L + '" y="' + (H - 4) + '">' + esc(fmtShort(start)) + '</text>';
+    s += '<text class="axis" x="' + R + '" y="' + (H - 4) + '" text-anchor="end">Today</text>';
+    s += '</svg>';
+    return s;
+  }
+
+  function renderHistory() {
+    var now = Date.now();
+    var days = rangeDays();
+    var from = now - days * DAY;
+    var inRange = entries.filter(function (e) { return e.ts >= from && e.ts <= now; })
+                         .sort(function (a, b) { return b.ts - a.ts; });
+
+    banner.hidden = !entries.some(function (e) { return e.demo; });
+
+    // Summary
+    summaryEl.textContent = "";
+    var sm = summarise(inRange, days, now);
+    summaryEl.appendChild(stat("Sessions logged", String(sm.count)));
+    summaryEl.appendChild(stat("Sessions with pain", sm.count ? sm.pctPain + "%" : "–"));
+    summaryEl.appendChild(stat("Average pain", sm.count ? sm.avg + " (" + word(Math.round(sm.avg)) + ")" : "–"));
+    summaryEl.appendChild(stat("Hurts most after", sm.worst ? sm.worst.name + " (" + round1(sm.worst.avg) + ")" : "–"));
+    summaryEl.appendChild(stat("Rehab per week", sm.count ? String(sm.rehabPerWeek) : "–"));
+    summaryEl.appendChild(stat("Days since first entry", entries.length ? String(sm.daysSinceFirst) : "–"));
+
+    // Chart
+    var bks = buckets(inRange, days, now);
+    if (!inRange.length) {
+      chartEl.innerHTML = "";
+      chartEl.appendChild(el("p", "empty", "Nothing logged in this range yet. Log a session, or load the sample data below."));
+      captionEl.textContent = "";
+      tableEl.textContent = "";
+    } else {
+      chartEl.innerHTML = chartSVG(inRange, bks, days, now);
+      var withData = bks.filter(function (b) { return b.avg != null; });
+      var first = withData[0], last = withData[withData.length - 1];
+      var story = "Weekly average pain went from " + round1(first.avg) + " in the week of " + fmtShort(first.st) +
+        " to " + round1(last.avg) + " in the latest week. Rehab went from " + first.rehab + " to " +
+        last.rehab + " sessions a week.";
+      captionEl.textContent = story + " Line and numbers: weekly average pain. Dots: each session. Purple bars: rehab sessions that week.";
+
+      // Same data as a table for VoiceOver
+      tableEl.textContent = "";
+      tableEl.appendChild(el("caption", null, "Weekly summary"));
+      var head = el("tr");
+      ["Week starting", "Sessions", "Average pain", "Rehab sessions"].forEach(function (h) { head.appendChild(el("th", null, h)); });
+      tableEl.appendChild(head);
+      bks.forEach(function (b) {
+        var tr = el("tr");
+        tr.appendChild(el("td", null, fmtShort(b.st)));
+        tr.appendChild(el("td", null, String(b.items.length)));
+        tr.appendChild(el("td", null, b.avg == null ? "none logged" : String(round1(b.avg))));
+        tr.appendChild(el("td", null, String(b.rehab)));
+        tableEl.appendChild(tr);
+      });
+    }
+
+    // List
+    listEl.textContent = "";
+    if (!inRange.length) {
+      listEl.appendChild(el("li", "empty", "No sessions in this range."));
+    }
+    inRange.forEach(function (e) {
+      var li = el("li", "entry");
+      var score = el("div", "score");
+      score.appendChild(el("b", null, String(e.severity)));
+      score.appendChild(el("small", null, word(e.severity)));
+      score.setAttribute("aria-label", "Pain " + e.severity + " out of 10, " + word(e.severity));
+      li.appendChild(score);
+
+      var body = el("div", "body");
+      var title = el("div", "title", e.activity);
+      if (e.demo) title.appendChild(el("span", "tag-demo", "Sample"));
+      body.appendChild(title);
+      var meta = fmtDate(e.ts) + ", " + fmtTime(e.ts) + " · " + e.location;
+      if (e.types && e.types.length) meta += " · " + e.types.join(", ");
+      body.appendChild(el("div", "meta", meta));
+      if (e.note) body.appendChild(el("div", "note", e.note));
+      li.appendChild(body);
+
+      var del = el("button", "btn btn-small btn-danger", "Delete");
+      del.type = "button";
+      del.setAttribute("aria-label", "Delete " + e.activity + " session on " + fmtDate(e.ts));
+      del.addEventListener("click", function () {
+        if (!window.confirm("Delete this " + e.activity + " session from " + fmtDate(e.ts) + "?")) return;
+        entries = entries.filter(function (x) { return x.id !== e.id; });
+        saveEntries();
+        renderHistory();
+      });
+      li.appendChild(del);
+      listEl.appendChild(li);
+    });
+  }
+
+  // ---------- Demo data (fictional) ----------
+  function makeDemo(now) {
+    var seed = 20261201;
+    function rnd() {
+      seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    function pick(arr) { return arr[Math.floor(rnd() * arr.length)]; }
+    var notes = {
+      high: ["Knee swelled up after squats", "Sharp twinge on the stairs after", "Stopped the run early"],
+      mid: ["Ached on the drive home", "Stiff the next morning", "Lunges were the worst part"],
+      low: ["Felt solid today", "Barely noticed it", "Full rehab routine done"],
+      zero: ["Pain-free session!", "No pain at all", "Best session in months"]
+    };
+    var base = { Gym: 6, Run: 7, Walk: 3, Rehab: 2, Other: 4 };
+    var today = new Date(now); today.setHours(0, 0, 0, 0);
+    var span = 90, out = [];
+
+    for (var d = span; d >= 1; d--) {
+      var p = (span - d) / span;
+      var ease = p * p * (3 - 2 * p);       // slow start, steady improvement
+      var plan = [];
+      if (rnd() < 0.43) plan.push(["Gym", 18]);
+      if (rnd() < 0.16 + 0.06 * ease) plan.push(["Run", 7]);
+      if (rnd() < 0.22) plan.push(["Walk", 12]);
+      if (rnd() < 0.1 + 0.5 * ease) plan.push(["Rehab", 20]);   // rehab becomes regular
+      if (rnd() < 0.04) plan.push(["Other", 15]);
+
+      plan.forEach(function (a) {
+        var act = a[0];
+        var sev = base[act] * (1 - 0.8 * ease) + (rnd() * 2.4 - 1.2);
+        if (d >= 40 && d <= 46 && act !== "Rehab") sev += 1.5;   // one rough week
+        sev = Math.max(0, Math.min(10, Math.round(sev)));
+        var types = sev >= 6 ? [pick(["Sharp", "Swollen"])] : sev >= 3 ? ["Ache"] : sev >= 1 ? ["Stiff"] : [];
+        var band = sev >= 6 ? "high" : sev >= 3 ? "mid" : sev >= 1 ? "low" : "zero";
+        var dt = new Date(today);
+        dt.setDate(dt.getDate() - d);
+        dt.setHours(a[1], Math.floor(rnd() * 50), 0, 0);
+        out.push({
+          id: "demo-" + out.length,
+          ts: dt.getTime(),
+          activity: act,
+          severity: sev,
+          location: DEFAULT_LOC,
+          types: types,
+          note: rnd() < 0.25 ? pick(notes[band]) : "",
+          demo: true
+        });
+      });
+    }
+    return out;
+  }
+
+  var demoStatus = document.getElementById("demo-status");
+  document.getElementById("demo-load").addEventListener("click", function () {
+    var demo = makeDemo(Date.now());
+    entries = entries.filter(function (e) { return !e.demo; }).concat(demo);
+    saveEntries();
+    document.getElementById("range-91").checked = true;
+    setStatus(demoStatus, "Loaded " + demo.length + " sample sessions. Showing 3 months.");
+    renderHistory();
+  });
+  document.getElementById("demo-clear").addEventListener("click", function () {
+    var before = entries.length;
+    entries = entries.filter(function (e) { return !e.demo; });
+    saveEntries();
+    setStatus(demoStatus, before === entries.length ? "There was no sample data to clear." : "Sample data cleared. Your own entries are kept.");
+    renderHistory();
+  });
+
+  // ---------- QR code (desktop only) ----------
+  try {
+    if (window.qrcode) {
+      var qr = window.qrcode(0, "M");
+      qr.addData(LIVE_URL);
+      qr.make();
+      document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    }
+  } catch (e) {}
+
+  // ---------- Offline support when added to the home screen ----------
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+})();
+</script>
 </body>
 </html>
