@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rebound</title>
   <meta name="description" content="Log pain after activity in seconds and see your recovery over time.">
-  <meta name="theme-color" content="#0d0f12">
+  <meta name="theme-color" content="#f0f0ee">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Rebound">
@@ -13,55 +13,61 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="icon" type="image/png" href="icon-180.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #ffffff;
-      --surface-2: #f3f4f5;
-      --text: #0d0f12;
-      --muted: #5b6168;
-      --border: #e3e5e8;
-      --ink: #0d0f12;
-      --ink-text: #ffffff;
-      --ink-muted: #b8bec5;
-      --sig: #047857;          /* rebound green: buttons, links, text */
-      --on-sig: #ffffff;
-      --sig-bright: #10b981;   /* rebound green: rings, bars, art */
-      --pain: #e5484d;
-      --dot: #b4b9bf;
-      --danger: #b91c1c;
-      --banner: #fff4d6;
+      --r-lg: 14px;
+      --r-md: 12px;
+      --r-sm: 8px;
+      --bg: #f0f0ee;
+      --card: #ffffff;
+      --card-2: #f4f4f2;
+      --panel: #e2e7f0;
+      --text: #141416;
+      --muted: #5c5f66;
+      --line: #dedfe2;
+      --chip-line: #7a7d84;
+      --ink: #141416;
+      --on-ink: #ffffff;
+      --accent: #c2410c;
+      --on-accent: #ffffff;
+      --accent-soft: #fde5da;
+      --good: #6d4aff;
+      --lilac: #c9b8ff;
+      --danger: #b42318;
+      --banner: #fff1d0;
       --banner-text: #5c3d00;
-      --band-0: #dcf5ea;
-      --band-1: #fbf1cf;
-      --band-2: #fde2c8;
-      --band-3: #fbd3cc;
-      --band-4: #f5bfbf;
+      --band-0: #e3f6ec;
+      --band-1: #fbf3d8;
+      --band-2: #fde6d2;
+      --band-3: #fcdcd5;
+      --band-4: #f8cccc;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b0c0e;
-        --surface: #15171a;
-        --surface-2: #1f2226;
-        --text: #f3f4f6;
-        --muted: #a2a8af;
-        --border: #2a2e33;
-        --ink: #181b1f;
-        --ink-text: #ffffff;
-        --ink-muted: #b8bec5;
-        --sig: #34d399;
-        --on-sig: #022c22;
-        --sig-bright: #34d399;
-        --pain: #ff6b6f;
-        --dot: #5d636a;
+        --bg: #0e0e10;
+        --card: #1b1b1e;
+        --card-2: #242428;
+        --panel: #1d2431;
+        --text: #f4f4f6;
+        --muted: #a3a6ad;
+        --line: #2c2c31;
+        --chip-line: #85888f;
+        --ink: #f4f4f6;
+        --on-ink: #141416;
+        --accent: #ff7a45;
+        --on-accent: #2a0e02;
+        --accent-soft: #3b1f13;
+        --good: #a48bff;
+        --lilac: #6c58c4;
         --danger: #fca5a5;
         --banner: #3a2f12;
         --banner-text: #ffe7a8;
-        --band-0: #133a2b;
-        --band-1: #3a3214;
-        --band-2: #402a14;
-        --band-3: #43201c;
-        --band-4: #4d1919;
+        --band-0: #15362a;
+        --band-1: #393214;
+        --band-2: #3f2a15;
+        --band-3: #42211c;
+        --band-4: #4c1a1a;
       }
     }
     @supports (font: -apple-system-body) {
@@ -71,235 +77,248 @@
     [hidden] { display: none !important; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      line-height: 1.4;
+      font-family: system-ui, -apple-system, "Inter", sans-serif;
+      line-height: 1.35;
       background: var(--bg);
       color: var(--text);
-      animation: drift-light 40s ease-in-out infinite;
       -webkit-tap-highlight-color: transparent;
       font-variant-numeric: tabular-nums;
+      animation: drift-light 40s ease-in-out infinite;
     }
     @keyframes drift-light {
-      0%, 100% { background-color: #ffffff; }
-      25%      { background-color: #fbf8f4; }
-      50%      { background-color: #f4f8fa; }
-      75%      { background-color: #f7f6fb; }
+      0%, 100% { background-color: #f0f0ee; }
+      33%      { background-color: #f2f0ec; }
+      66%      { background-color: #eef0f1; }
     }
     @keyframes drift-dark {
-      0%, 100% { background-color: #0b0c0e; }
-      25%      { background-color: #100e0c; }
-      50%      { background-color: #0b0f11; }
-      75%      { background-color: #0e0d12; }
+      0%, 100% { background-color: #0e0e10; }
+      33%      { background-color: #100e0d; }
+      66%      { background-color: #0c0f11; }
     }
-    @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
-    @keyframes rise { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
-    @keyframes draw { from { stroke-dashoffset: 300; } to { stroke-dashoffset: 0; } }
     @media (prefers-color-scheme: dark) { body { animation-name: drift-dark; } }
+    @keyframes rise { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes breathe { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.07); } }
+    @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
 
     .wrap {
-      max-width: 560px; margin: 0 auto;
-      padding: calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
-               calc(96px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+      max-width: 520px; margin: 0 auto;
+      padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+               calc(112px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
     }
     .view { animation: rise 0.25s ease-out; }
     .vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-    h2:focus { outline: none; }
+    h1:focus, h2:focus { outline: none; }
     button { font: inherit; color: inherit; }
-    button:focus-visible, input:focus-visible { outline: 3px solid var(--sig); outline-offset: 2px; }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .ti { line-height: 1; }
 
     /* Type */
-    .label { color: var(--muted); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin: 0; }
-    .big { font-size: 2.6rem; font-weight: 900; line-height: 1; letter-spacing: -0.03em; margin: 6px 0 0; }
-    .small { color: var(--muted); font-size: 0.85rem; margin: 4px 0 0; }
+    .display { font-size: 2.5rem; line-height: 1.04; letter-spacing: -0.035em; font-weight: 500; margin: 0; }
+    .lead { color: var(--muted); font-size: 1.05rem; margin: 8px 0 0; }
+    .eyebrow { color: var(--muted); font-size: 0.95rem; margin: 0 0 6px; }
+    .small { color: var(--muted); font-size: 0.85rem; margin: 2px 0 0; }
 
-    /* Top bar */
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 12px; }
-    .wordmark { margin: 0; font-size: 1.4rem; font-weight: 900; letter-spacing: -0.03em; }
-    .wordmark span { color: var(--sig); }
-    .greet { color: var(--muted); font-weight: 700; }
+    /* Header */
+    .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 8px 0 20px; }
+    .mark { flex: none; width: 52px; height: 52px; border-radius: var(--r-md); background: var(--card); display: flex; align-items: center; justify-content: center; }
+    .mark svg { width: 34px; height: 24px; }
+    .mark .l { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }
+    .mark .b { fill: var(--accent); }
 
-    /* Hero */
-    .hero { position: relative; overflow: hidden; background: var(--ink); color: var(--ink-text); border-radius: 18px; padding: 20px 20px 24px; margin-bottom: 12px; }
-    .hero .kicker { margin: 0; color: var(--sig-bright); font-weight: 800; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; padding-right: 110px; min-height: 52px; }
-    .hero h2 { margin: 0 0 8px; font-size: 2.1rem; line-height: 1.05; letter-spacing: -0.03em; font-weight: 900; }
-    .hero p.sub { margin: 0; color: var(--ink-muted); font-size: 1.05rem; }
-    .hero-arc { position: absolute; top: 14px; right: 14px; width: 104px; height: 70px; }
-    .arc-line { fill: none; stroke: var(--sig-bright); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 300; animation: draw 1.2s ease-out; }
-    .arc-ball { fill: var(--sig-bright); }
-
-    .cta {
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      width: 100%; min-height: 62px; margin: 0 0 12px; padding: 0 20px;
-      border: 0; border-radius: 14px; background: var(--sig); color: var(--on-sig);
-      font-size: 1.2rem; font-weight: 900; letter-spacing: -0.01em; cursor: pointer;
+    /* Cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; margin-bottom: 10px; }
+    .card {
+      position: relative; overflow: hidden; display: flex; flex-direction: column; text-align: left;
+      background: var(--card); border: 0; border-radius: var(--r-lg); padding: 16px; margin: 0 0 10px; width: 100%;
     }
-    .cta .plus { font-size: 1.6rem; line-height: 1; }
+    .grid .card { margin: 0; }
+    button.card { cursor: pointer; }
+    .card.tall { grid-row: span 2; min-height: 236px; }
+    .c-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.98rem; font-weight: 500; }
+    .c-head .ti { font-size: 1.1rem; color: var(--muted); }
+    .c-num { font-size: 2.1rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; margin-top: auto; padding-top: 14px; }
+    .c-num small { font-size: 1rem; letter-spacing: 0; color: var(--muted); font-weight: 400; margin-left: 4px; }
+    .c-sub { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .tall .c-num { font-size: 2.9rem; position: relative; z-index: 1; margin-top: 18px; padding-top: 0; }
+    .tall .c-sub { position: relative; z-index: 1; }
+    .orb {
+      position: absolute; left: 50%; bottom: -70px; width: 124px; height: 124px; border-radius: 50%;
+      background: var(--accent); transform: translateX(-50%);
+      box-shadow: 0 0 40px 24px color-mix(in srgb, var(--lilac) 70%, transparent);
+      filter: blur(1.5px); animation: breathe 7s ease-in-out infinite;
+    }
+    .card.accent { background: var(--accent); color: var(--on-accent); }
+    .card.accent .c-head .ti, .card.accent .c-sub { color: var(--on-accent); }
+    .card.accent .big-line { font-size: 1.6rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; margin-top: 18px; }
 
-    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
-    .cards .card { margin-bottom: 0; }
-    .card h3 { margin: 0 0 12px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-    .empty-card { text-align: left; }
-    .empty-card .t { font-weight: 800; font-size: 1.1rem; margin: 0 0 4px; }
+    /* Pill bars */
+    .pills { display: flex; align-items: flex-end; gap: 5px; height: 44px; margin-top: 10px; }
+    .pills span { flex: 1; max-width: 12px; min-height: 8px; border-radius: 4px; background: var(--good); }
+    .pills span.off { background: var(--card-2); }
 
-    .ring-wrap { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .ring { width: 58px; height: 58px; flex: none; }
-    .ring .track { stroke: var(--surface-2); }
-    .ring .fill { stroke: var(--sig-bright); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+    .chart-cols { display: flex; align-items: stretch; gap: 6px; margin-top: 16px; }
+    .pc { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .pc-val { font-size: 0.8rem; color: var(--muted); min-height: 1.1em; white-space: nowrap; }
+    .pc-track { height: 150px; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+    .pc-bar { width: 100%; max-width: 30px; min-height: 10px; border-radius: 6px; background: var(--accent); }
+    .pc-bar.now { background: var(--ink); }
+    .pc-bar.none { background: transparent; border: 1.5px dashed var(--line); }
+    .pc-bar.pf { background: var(--good); }
+    .pc-bar.pf.now { background: var(--ink); }
+    .pc-lab { font-size: 0.8rem; font-weight: 500; white-space: nowrap; }
+    .chart-short .pc-track { height: 80px; }
 
-    .last { display: flex; align-items: center; gap: 14px; }
-    .last .t { font-weight: 800; }
-    .pill { flex: none; min-width: 58px; text-align: center; border-radius: 12px; padding: 6px; color: var(--text); }
-    .pill b { display: block; font-size: 1.5rem; font-weight: 900; line-height: 1.05; }
-    .pill small { font-size: 0.66rem; font-weight: 700; }
+    /* Panel */
+    .panel { background: var(--panel); border-radius: var(--r-lg); padding: 18px 16px; margin: 0 0 10px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .panel h3, .card h3 { margin: 0; font-size: 1.3rem; font-weight: 500; letter-spacing: -0.02em; }
+    .link { min-height: 44px; padding: 0 4px; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      min-height: 44px; padding: 0 16px; border: 1.5px solid var(--chip-line);
+      border-radius: var(--r-sm); background: transparent; cursor: pointer;
+    }
+    .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+    .rs { list-style: none; margin: 14px 0 0; padding: 0; }
+    .rs li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent); }
+    .rs li:first-child { border-top: 0; }
+    .rs .meta { color: var(--muted); font-size: 0.85rem; margin: 0; }
+    .rs .title { font-size: 1.35rem; font-weight: 500; letter-spacing: -0.02em; margin: 2px 0 0; }
+    .rs .note { color: var(--muted); font-size: 0.85rem; margin: 2px 0 0; overflow-wrap: anywhere; }
+    .rs .empty { display: block; color: var(--muted); }
+    .tag-demo { font-size: 0.72rem; border: 1px solid color-mix(in srgb, var(--text) 25%, transparent); border-radius: 6px; padding: 0 5px; margin-left: 6px; color: var(--muted); vertical-align: middle; }
+
+    .pill { flex: none; min-width: 58px; text-align: center; border-radius: var(--r-sm); padding: 7px 6px; color: var(--text); }
+    .pill b { display: block; font-size: 1.4rem; font-weight: 500; line-height: 1.05; }
+    .pill small { font-size: 0.75rem; }
     .b0 { background: var(--band-0); } .b1 { background: var(--band-1); } .b2 { background: var(--band-2); }
     .b3 { background: var(--band-3); } .b4 { background: var(--band-4); }
 
-    .miles { list-style: none; margin: 0; padding: 0; }
-    .miles li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
-    .miles li:first-child { border-top: 0; padding-top: 0; }
-    .miles .ico { font-size: 1.3rem; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; flex: none; }
-    .miles .t { font-weight: 800; }
+    .toast { background: var(--ink); color: var(--on-ink); border-radius: var(--r-md); padding: 12px 16px; margin-bottom: 10px; }
+    .banner { background: var(--banner); color: var(--banner-text); border-radius: var(--r-md); padding: 10px 14px; margin-bottom: 10px; }
 
-    .toast { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-weight: 700; }
-    .banner { background: var(--banner); color: var(--banner-text); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-weight: 700; }
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 54px; padding: 0 22px; border: 0; border-radius: var(--r-md);
+      background: var(--card); font-weight: 500; font-size: 1.02rem; cursor: pointer;
+    }
+    .btn-ink { background: var(--ink); color: var(--on-ink); }
+    .btn-danger { color: var(--danger); }
+    .btn-wide { width: 100%; }
+    .btn-small { min-height: 44px; padding: 0 16px; font-size: 0.92rem; }
+    .stack { display: grid; gap: 10px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row .btn { flex: 1 1 140px; }
+    .error { color: var(--danger); margin: 10px 0 0; min-height: 1.4em; }
 
     /* Welcome */
-    .welcome { min-height: calc(100vh - 120px); display: flex; flex-direction: column; justify-content: center; }
-    .welcome-art { width: 180px; height: 120px; margin: 0 0 20px; }
-    .welcome .wordmark { font-size: 1.1rem; margin-bottom: 10px; }
-    .welcome-title { font-size: 2.4rem; line-height: 1.05; letter-spacing: -0.035em; font-weight: 900; margin: 0 0 22px; }
-    .points { list-style: none; padding: 0; margin: 0 0 26px; }
-    .points li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--border); }
-    .points li:first-child { border-top: 0; }
-    .points .n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--sig); color: var(--on-sig); font-weight: 900; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
-    .points b { display: block; }
-    .points span.d { color: var(--muted); }
-    .steps { padding-left: 1.3em; margin: 0 0 16px; }
-    .steps li { margin-bottom: 10px; }
+    .welcome { min-height: calc(100vh - 140px); display: flex; flex-direction: column; justify-content: flex-end; }
+    .welcome-orb { position: relative; height: 190px; margin-bottom: 8px; }
+    .welcome-orb .orb { bottom: 20px; width: 150px; height: 150px; }
+    .points { list-style: none; padding: 0; margin: 22px 0 24px; display: grid; gap: 8px; }
+    .points li { background: var(--card); border-radius: var(--r-md); padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+    .points .ti { font-size: 1.4rem; color: var(--accent); flex: none; }
+    .points b { display: block; font-weight: 500; }
+    .points span.d { color: var(--muted); font-size: 0.9rem; }
+    .steps { padding-left: 1.3em; margin: 0 0 16px; line-height: 1.5; }
+    .steps li { margin-bottom: 8px; }
 
     /* Flow screens */
-    .flowbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 10px; }
-    .back { min-height: 44px; min-width: 44px; padding: 0 12px 0 4px; border: 0; background: transparent; font-weight: 800; font-size: 1.05rem; cursor: pointer; color: var(--sig); }
-    .step { color: var(--muted); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-    .ask { font-size: 2rem; line-height: 1.08; letter-spacing: -0.03em; font-weight: 900; margin: 4px 0 18px; }
+    .flowbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 14px; }
+    .back { width: 44px; height: 44px; border: 0; border-radius: var(--r-md); background: var(--card); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .back .ti { font-size: 1.2rem; }
+    .step { color: var(--muted); font-size: 0.9rem; }
+    .ask { font-size: 2.2rem; line-height: 1.05; letter-spacing: -0.035em; font-weight: 500; margin: 6px 0 18px; }
     .lede { color: var(--muted); margin: -8px 0 18px; }
-    .chosen { display: inline-block; background: var(--surface-2); border-radius: 999px; padding: 4px 12px; font-weight: 800; margin-bottom: 10px; }
+    .chosen { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border-radius: var(--r-sm); padding: 6px 14px; margin-bottom: 12px; }
 
-    .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; }
     .tile {
-      display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px;
-      min-height: 112px; padding: 16px; border: 1px solid var(--border); border-radius: 16px;
-      background: var(--surface); text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 18px;
+      min-height: 124px; padding: 16px; border: 0; border-radius: var(--r-lg); background: var(--card); text-align: left; cursor: pointer;
     }
-    .tile .emo { font-size: 2.1rem; line-height: 1; }
-    .tile .name { font-size: 1.15rem; font-weight: 900; letter-spacing: -0.01em; }
-    .tile.wide { grid-column: span 2; min-height: 72px; flex-direction: row; align-items: center; justify-content: flex-start; }
+    .tile .ico { width: 44px; height: 44px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+    .tile .ico .ti { font-size: 1.4rem; }
+    .tile .name { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; }
+    .tile.wide { grid-column: span 2; min-height: 76px; flex-direction: row; align-items: center; justify-content: flex-start; }
 
     .pain-zero {
       display: flex; align-items: center; justify-content: space-between; width: 100%;
-      min-height: 72px; padding: 0 20px; margin-bottom: 10px;
-      border: 0; border-radius: 16px; cursor: pointer; color: var(--text);
+      min-height: 76px; padding: 0 22px; margin-bottom: 10px; border: 0; border-radius: var(--r-lg); cursor: pointer; color: var(--text);
     }
-    .pain-zero .n { font-size: 2.2rem; font-weight: 900; }
-    .pain-zero .w { font-size: 1.15rem; font-weight: 900; }
-    .pain-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .pain-zero .n { font-size: 2.2rem; font-weight: 500; }
+    .pain-zero .w { font-size: 1.15rem; font-weight: 500; }
+    .pain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.6rem, 1fr)); gap: 8px; }
     .pain {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      min-height: 72px; padding: 6px 2px; border: 0; border-radius: 14px; cursor: pointer; color: var(--text);
+      min-height: 76px; padding: 6px 2px; border: 0; border-radius: var(--r-md); cursor: pointer; color: var(--text);
     }
-    .pain .n { font-size: 1.7rem; font-weight: 900; line-height: 1.05; }
-    .pain .w { font-size: 0.66rem; font-weight: 700; overflow-wrap: anywhere; text-align: center; }
+    .pain .n { font-size: 1.7rem; font-weight: 500; line-height: 1.05; }
+    .pain .w { font-size: 0.75rem; overflow-wrap: anywhere; text-align: center; }
     .where { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; color: var(--muted); flex-wrap: wrap; }
-    .linkbtn { min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--sig); font-weight: 800; cursor: pointer; }
+    .where .ti { color: var(--accent); }
     input[type="text"] {
-      width: 100%; min-height: 50px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px;
-      background: var(--surface); color: var(--text); font: inherit;
+      width: 100%; min-height: 54px; padding: 10px 16px; border: 1.5px solid var(--chip-line); border-radius: var(--r-md);
+      background: var(--card); color: var(--text); font: inherit;
     }
-
-    .done-mark {
-      width: 104px; height: 104px; border-radius: 50%; margin: 24px auto 18px;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--sig); color: var(--on-sig); font-size: 3.2rem; font-weight: 900;
-      animation: pop 0.45s ease-out;
-    }
-    .saved-title { text-align: center; font-size: 2.2rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 8px; }
-    .saved-sub { text-align: center; color: var(--muted); font-size: 1.05rem; margin: 0 0 18px; }
-    .facts { list-style: none; padding: 0; margin: 0 0 18px; }
-    .facts li { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 8px; font-weight: 700; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 18px;
-      border: 1px solid var(--border); border-radius: 14px; background: var(--surface); font-weight: 800; cursor: pointer;
-    }
-    .btn-sig { background: var(--sig); border-color: var(--sig); color: var(--on-sig); }
-    .btn-danger { color: var(--danger); }
-    .btn-small { min-height: 44px; padding: 0 12px; font-size: 0.9rem; border-radius: 12px; }
-    .btn-wide { width: 100%; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .row .btn { flex: 1 1 140px; }
-    .error { color: var(--danger); font-weight: 700; margin: 8px 0 0; min-height: 1.4em; }
-
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip { min-height: 48px; padding: 0 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-weight: 800; cursor: pointer; }
-    .chip[aria-pressed="true"] { background: var(--sig); border-color: var(--sig); color: var(--on-sig); }
-    .chip[aria-pressed="true"]::before { content: "✓\00a0"; }
     .field { margin-bottom: 18px; }
-    .field > label, .field > .label-strong { display: block; font-weight: 800; margin-bottom: 8px; }
+    .field > label, .field > .label-strong { display: block; font-weight: 500; margin-bottom: 8px; }
+
+    .done { position: relative; height: 190px; display: flex; align-items: center; justify-content: center; margin: 10px 0 6px; }
+    .done .orb { bottom: auto; top: 30px; width: 130px; height: 130px; }
+    .done .tick { position: relative; z-index: 1; width: 78px; height: 78px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: flex; align-items: center; justify-content: center; animation: pop 0.45s ease-out; }
+    .done .tick .ti { font-size: 2.2rem; }
+    .saved-title { text-align: center; font-size: 2.2rem; font-weight: 500; letter-spacing: -0.035em; line-height: 1.05; margin: 0 0 8px; }
+    .saved-sub { text-align: center; color: var(--muted); margin: 0 0 18px; }
+    .facts { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 8px; }
+    .facts li { background: var(--card); border-radius: var(--r-md); padding: 14px 16px; }
 
     /* History */
-    .seg { display: flex; background: var(--surface-2); border-radius: 999px; padding: 4px; gap: 4px; margin-bottom: 12px; }
-    .seg button { flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: transparent; font-weight: 800; cursor: pointer; }
-    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--ink-text); }
-    .summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; margin: 0; }
-    .stat { margin: 0; }
-    .stat dt { color: var(--muted); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-    .stat dd { margin: 4px 0 0; font-size: 1.6rem; font-weight: 900; letter-spacing: -0.02em; overflow-wrap: anywhere; }
-
-    figure { margin: 0; }
-    .chart svg { width: 100%; height: auto; display: block; }
-    .chart .grid { stroke: var(--border); stroke-width: 1; }
-    .chart .axis { fill: var(--muted); font-size: 10px; }
-    .chart .dot { fill: var(--dot); }
-    .chart .avg { fill: none; stroke: var(--pain); stroke-width: 2.5; stroke-linejoin: round; }
-    .chart .avgpt { fill: var(--pain); }
-    .chart .val { fill: var(--text); font-size: 9.5px; font-weight: 800; }
-    .chart .bar { fill: var(--sig-bright); }
-    .chart figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
-
-    .list { list-style: none; padding: 0; margin: 0; }
-    .entry { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--border); }
-    .entry:first-child { border-top: 0; padding-top: 0; }
-    .entry .body { flex: 1; min-width: 0; }
-    .entry .title { font-weight: 800; }
-    .entry .meta { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
-    .entry .note { margin-top: 2px; overflow-wrap: anywhere; }
-    .tag-demo { font-size: 0.66rem; font-weight: 800; border: 1px solid var(--border); border-radius: 6px; padding: 0 5px; margin-left: 6px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .empty { color: var(--muted); margin: 0; }
+    .seg { display: flex; gap: 8px; margin-bottom: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; margin: 0 0 10px; }
+    .stat { background: var(--card); border-radius: var(--r-md); padding: 14px 16px; margin: 0; }
+    .stat dt { color: var(--muted); font-size: 0.85rem; }
+    .stat dd { margin: 6px 0 0; font-size: 1.5rem; font-weight: 500; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+    .miles { list-style: none; margin: 14px 0 0; padding: 0; }
+    .miles li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent); }
+    .miles li:first-child { border-top: 0; }
+    .miles .ico { width: 40px; height: 40px; border-radius: var(--r-sm); background: var(--card); color: var(--accent); display: flex; align-items: center; justify-content: center; flex: none; }
+    .miles .ico .ti { font-size: 1.2rem; }
+    .miles .t { font-weight: 500; }
+    .entry-del { min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: var(--card); color: var(--danger); cursor: pointer; font-size: 0.85rem; }
 
     .fineprint { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
     .fineprint p { margin: 0 0 8px; }
     .qr-block { display: none; align-items: center; gap: 12px; margin-top: 12px; }
-    .qr { width: 96px; height: 96px; padding: 6px; background: #fff; border-radius: 8px; flex: none; }
+    .qr { width: 96px; height: 96px; padding: 6px; background: #fff; border-radius: 10px; flex: none; }
     .qr svg { display: block; width: 100%; height: 100%; }
     @media (min-width: 760px) { .qr-block { display: flex; } }
 
-    /* Bottom tab bar */
+    /* Floating menu */
     .tabbar {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-      display: flex; justify-content: center; gap: 8px;
-      padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
-      background: var(--surface); border-top: 1px solid var(--border);
+      position: fixed; z-index: 10; left: 50%; transform: translateX(-50%);
+      bottom: calc(12px + env(safe-area-inset-bottom)); width: min(488px, calc(100% - 32px));
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px;
+      background: var(--card); border-radius: 18px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     }
     .tabbar button {
-      flex: 1; max-width: 220px; min-height: 52px; border: 0; border-radius: 12px; background: transparent;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      font-weight: 800; font-size: 0.8rem; color: var(--muted); cursor: pointer;
+      flex: 1; min-height: 52px; border: 0; border-radius: var(--r-md); background: transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 0.98rem;
     }
-    .tabbar button .i { font-size: 1.3rem; line-height: 1; }
-    .tabbar button[aria-current="page"] { color: var(--sig); }
+    .tabbar button .ti { font-size: 1.4rem; }
+    .tabbar button[aria-current="page"] { color: var(--text); font-weight: 500; }
+    .tabbar .tab-log { flex: 0 0 auto; padding: 0 20px; background: var(--ink); color: var(--on-ink); font-weight: 500; }
 
+    @media (prefers-contrast: more) {
+      :root { --muted: #3d4046; --chip-line: #3d4046; }
+      .card, .panel, .stat, .tile, .pain, .pain-zero, .facts li, .points li, .tabbar { outline: 1.5px solid var(--chip-line); outline-offset: -1.5px; }
+    }
+    @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+      :root { --muted: #d0d2d7; --chip-line: #d0d2d7; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      body, .view, .done-mark, .arc-line { animation: none; }
+      body, .view, .orb, .done .tick { animation: none; }
     }
   </style>
 </head>
@@ -308,32 +327,31 @@
 
   <!-- WELCOME (first time only) -->
   <section id="view-welcome" class="view welcome" hidden aria-labelledby="welcome-title">
-    <svg class="welcome-art" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
-      <path class="arc-line" d="M6 72 H34 M34 72 C 56 72, 70 34, 92 24"/>
-      <circle class="arc-ball" cx="104" cy="18" r="11"/>
-    </svg>
-    <p class="wordmark">Re<span>bound</span></p>
-    <h2 class="welcome-title" id="welcome-title" tabindex="-1">Log how it feels. Watch your recovery take shape.</h2>
+    <div class="welcome-orb" aria-hidden="true"><span class="orb"></span></div>
+    <p class="eyebrow">Rebound</p>
+    <h2 class="display" id="welcome-title" tabindex="-1">Log how it feels. Watch your recovery take shape.</h2>
     <ul class="points">
-      <li><span class="n" aria-hidden="true">1</span><div><b>10 seconds after every session</b><span class="d">Two taps: what you did, and how it feels.</span></div></li>
-      <li><span class="n" aria-hidden="true">2</span><div><b>Patterns, not memory</b><span class="d">See how pain changes over weeks and months.</span></div></li>
-      <li><span class="n" aria-hidden="true">3</span><div><b>Private by default</b><span class="d">Stays on your phone. No account, nothing uploaded.</span></div></li>
+      <li><i class="ti ti-check" aria-hidden="true"></i><div><b>10 seconds after every session</b><span class="d">Two taps: what you did, and how it feels.</span></div></li>
+      <li><i class="ti ti-chart-bar" aria-hidden="true"></i><div><b>Patterns, not memory</b><span class="d">See how pain changes over weeks and months.</span></div></li>
+      <li><i class="ti ti-lock" aria-hidden="true"></i><div><b>Private by default</b><span class="d">Stays on your phone. No account, nothing uploaded.</span></div></li>
     </ul>
-    <button type="button" class="cta" id="w-start">Get started</button>
-    <button type="button" class="btn btn-wide" id="w-example">See an example first</button>
-    <p class="fineprint"><strong>Not medical advice.</strong> Rebound shows what you log, not a diagnosis.</p>
+    <div class="stack">
+      <button type="button" class="btn btn-ink btn-wide" id="w-start">Get started</button>
+      <button type="button" class="btn btn-wide" id="w-example">See an example first</button>
+    </div>
+    <p class="fineprint">Not medical advice. Rebound shows what you log, not a diagnosis.</p>
   </section>
 
-  <!-- SETUP: injury location -->
+  <!-- SETUP -->
   <section id="view-setup" class="view" hidden aria-labelledby="setup-title">
     <div class="flowbar">
-      <button type="button" class="back" data-go="welcome">‹ Back</button>
+      <button type="button" class="back" data-go="welcome" aria-label="Back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
       <span class="step">Setup</span>
     </div>
     <h2 class="ask" id="setup-title" tabindex="-1">Where's your injury?</h2>
     <p class="lede">Rebound fills this in each time you log. You can change it any time.</p>
     <div class="field">
-      <div class="chips" role="group" aria-labelledby="setup-title" id="loc-chips">
+      <div class="chips" role="group" aria-labelledby="setup-title">
         <button type="button" class="chip" data-loc="Left knee" aria-pressed="false">Left knee</button>
         <button type="button" class="chip" data-loc="Right knee" aria-pressed="false">Right knee</button>
         <button type="button" class="chip" data-loc="Left ankle" aria-pressed="false">Left ankle</button>
@@ -347,24 +365,28 @@
       <label for="loc-detail" id="loc-detail-label">More detail <span class="small">(optional)</span></label>
       <input type="text" id="loc-detail" maxlength="40" autocomplete="off" placeholder="Inside, below the kneecap">
     </div>
-    <button type="button" class="cta" id="setup-next">Continue</button>
+    <div class="field">
+      <label for="name-input">What should Rebound call you? <span class="small">(optional)</span></label>
+      <input type="text" id="name-input" maxlength="24" autocomplete="given-name" placeholder="Your first name">
+    </div>
+    <button type="button" class="btn btn-ink btn-wide" id="setup-next">Continue</button>
     <p class="error" id="setup-error" role="alert"></p>
   </section>
 
   <!-- INSTALL TIP (iPhone Safari only) -->
   <section id="view-install" class="view" hidden aria-labelledby="install-title">
     <div class="flowbar">
-      <button type="button" class="back" data-go="setup">‹ Back</button>
+      <button type="button" class="back" data-go="setup" aria-label="Back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
       <span class="step">One last thing</span>
     </div>
     <h2 class="ask" id="install-title" tabindex="-1">Add Rebound to your Home Screen</h2>
     <p class="lede">It opens like an app, works offline, and keeps all your entries in one place.</p>
-    <ol class="steps">
-      <li>Tap the <b>Share</b> button in Safari (the square with an arrow pointing up).</li>
-      <li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
-      <li>Open Rebound from its new icon and start there.</li>
-    </ol>
     <div class="card">
+      <ol class="steps">
+        <li>Tap the <b>Share</b> button in Safari (the square with an arrow pointing up).</li>
+        <li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+        <li>Open Rebound from its new icon and start there.</li>
+      </ol>
       <p class="small" style="margin:0">Safari and the Home Screen app keep separate entries. Starting from the icon keeps your history together.</p>
     </div>
     <button type="button" class="btn btn-wide" id="install-skip">Skip and use it in Safari</button>
@@ -372,96 +394,100 @@
 
   <!-- HOME -->
   <main id="view-home" class="view" hidden>
-    <div class="topbar">
-      <h1 class="wordmark">Re<span>bound</span></h1>
-      <span class="greet" id="greet"></span>
+    <div class="head">
+      <div>
+        <p class="eyebrow" id="greet"></p>
+        <h1 class="display" id="hero-title" tabindex="-1"></h1>
+        <p class="lead" id="hero-sub"></p>
+      </div>
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 120 80"><path class="l" d="M10 70 H38 M38 70 C 60 70, 72 36, 92 26"/><circle class="b" cx="104" cy="18" r="13"/></svg>
+      </div>
     </div>
     <div id="home-toast" class="toast" role="status" aria-live="polite" hidden></div>
     <div id="home-banner" class="banner" hidden>Showing fictional sample data.</div>
 
-    <section class="hero" aria-labelledby="hero-title">
-      <svg class="hero-arc" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
-        <path class="arc-line" d="M6 72 H34 M34 72 C 56 72, 70 34, 92 24"/>
-        <circle class="arc-ball" cx="104" cy="18" r="11"/>
-      </svg>
-      <p class="kicker" id="hero-kicker"></p>
-      <h2 id="hero-title" tabindex="-1"></h2>
-      <p class="sub" id="hero-sub"></p>
-    </section>
-
-    <button type="button" class="cta" id="start-log"><span class="plus" aria-hidden="true">+</span> Log a session</button>
-
-    <div class="card empty-card" id="home-empty" hidden>
-      <p class="t">Your week fills in here</p>
-      <p class="small">After each session, tap Log a session. Pain-free days count too. They're the ones you'll want to see.</p>
+    <div class="card" id="home-empty" hidden>
+      <div class="c-head">Your week fills in here</div>
+      <p class="small" style="margin:6px 0 14px">After each session, log how it feels. Pain-free days count too. They're the ones you'll want to see.</p>
+      <button type="button" class="btn btn-ink" data-go="log1"><i class="ti ti-plus" aria-hidden="true"></i> Log your first session</button>
     </div>
 
-    <div class="cards" id="home-cards">
-      <div class="card">
-        <p class="label">Last 7 days</p>
-        <p class="big" id="week-count">0</p>
-        <p class="small" id="week-count-sub">sessions</p>
+    <div id="home-full">
+      <div class="grid">
+        <button type="button" class="card tall" data-go="history">
+          <span class="c-head">Pain trend <i class="ti ti-chevron-right" aria-hidden="true"></i></span>
+          <span class="c-num" id="trend-num"></span>
+          <span class="c-sub" id="trend-sub"></span>
+          <span class="orb" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="card" data-go="history">
+          <span class="c-head">This week <i class="ti ti-chevron-right" aria-hidden="true"></i></span>
+          <span class="c-num" id="week-count"></span>
+          <span class="c-sub">last 7 days</span>
+        </button>
+        <button type="button" class="card" data-go="history">
+          <span class="c-head">Pain-free <i class="ti ti-chevron-right" aria-hidden="true"></i></span>
+          <span class="c-num" id="pf-count"></span>
+          <span class="c-sub" id="pf-best"></span>
+          <span class="pills" id="pf-pills" aria-hidden="true"></span>
+        </button>
       </div>
-      <div class="card">
-        <div class="ring-wrap">
-          <div>
-            <p class="label">Pain-free</p>
-            <p class="big" id="pf-count">0</p>
-          </div>
-          <svg class="ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-            <circle class="track" cx="32" cy="32" r="26" fill="none" stroke-width="8"/>
-            <circle class="fill" id="ring-fill" cx="32" cy="32" r="26" fill="none" stroke-width="8" stroke-dasharray="0 999"/>
-          </svg>
+
+      <div class="card accent" id="mile-card" hidden>
+        <span class="c-head"><span id="mile-when"></span> <i class="ti ti-trophy" aria-hidden="true"></i></span>
+        <span class="big-line" id="mile-text"></span>
+      </div>
+
+      <section class="panel" aria-labelledby="recent-title">
+        <div class="panel-head">
+          <h3 id="recent-title">Recent sessions</h3>
+          <button type="button" class="link" data-go="history">See all</button>
         </div>
-        <p class="small" id="pf-best"></p>
-      </div>
-    </div>
-
-    <div class="card" id="last-card" hidden>
-      <h3>Last logged</h3>
-      <div class="last" id="last-body"></div>
-    </div>
-
-    <div class="card" id="home-miles-card" hidden>
-      <h3>Milestones</h3>
-      <ul class="miles" id="home-miles"></ul>
+        <div class="chips" role="group" aria-label="Filter sessions">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-filter="free" aria-pressed="false">Pain-free</button>
+          <button type="button" class="chip" data-filter="pain" aria-pressed="false">With pain</button>
+        </div>
+        <ul class="rs" id="recent" aria-live="polite"></ul>
+      </section>
     </div>
 
     <div class="fineprint">
-      <p><strong>Not medical advice.</strong> Rebound shows what you logged, not a diagnosis. See a professional if you're worried.</p>
+      <p>Not medical advice. Rebound shows what you logged, not a diagnosis. See a professional if you're worried.</p>
       <p>Your entries stay on this device. No account, nothing uploaded.</p>
     </div>
   </main>
 
-  <!-- LOG STEP 1: ACTIVITY -->
+  <!-- LOG STEP 1 -->
   <section id="view-log1" class="view" hidden aria-labelledby="log1-title">
     <div class="flowbar">
-      <button type="button" class="back" data-go="home">‹ Cancel</button>
+      <button type="button" class="back" data-go="home" aria-label="Cancel"><i class="ti ti-x" aria-hidden="true"></i></button>
       <span class="step">Step 1 of 2</span>
     </div>
     <h2 class="ask" id="log1-title" tabindex="-1">What did you do?</h2>
     <div class="tiles">
-      <button type="button" class="tile" data-act="Gym"><span class="emo" aria-hidden="true">🏋️</span><span class="name">Gym</span></button>
-      <button type="button" class="tile" data-act="Home strength"><span class="emo" aria-hidden="true">💪</span><span class="name">Home strength</span></button>
-      <button type="button" class="tile" data-act="Run"><span class="emo" aria-hidden="true">🏃</span><span class="name">Run</span></button>
-      <button type="button" class="tile" data-act="Walk"><span class="emo" aria-hidden="true">🚶</span><span class="name">Walk</span></button>
-      <button type="button" class="tile wide" data-act="Other"><span class="emo" aria-hidden="true">✨</span><span class="name">Other</span></button>
+      <button type="button" class="tile" data-act="Gym"><span class="ico"><i class="ti ti-barbell" aria-hidden="true"></i></span><span class="name">Gym</span></button>
+      <button type="button" class="tile" data-act="Home strength"><span class="ico"><i class="ti ti-stretching" aria-hidden="true"></i></span><span class="name">Home strength</span></button>
+      <button type="button" class="tile" data-act="Run"><span class="ico"><i class="ti ti-run" aria-hidden="true"></i></span><span class="name">Run</span></button>
+      <button type="button" class="tile" data-act="Walk"><span class="ico"><i class="ti ti-walk" aria-hidden="true"></i></span><span class="name">Walk</span></button>
+      <button type="button" class="tile wide" data-act="Other"><span class="ico"><i class="ti ti-sparkles" aria-hidden="true"></i></span><span class="name">Other</span></button>
     </div>
   </section>
 
-  <!-- LOG STEP 2: PAIN -->
+  <!-- LOG STEP 2 -->
   <section id="view-log2" class="view" hidden aria-labelledby="log2-title">
     <div class="flowbar">
-      <button type="button" class="back" data-go="log1">‹ Back</button>
+      <button type="button" class="back" data-go="log1" aria-label="Back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
       <span class="step">Step 2 of 2</span>
     </div>
     <span class="chosen" id="chosen-act"></span>
     <h2 class="ask" id="log2-title" tabindex="-1">How does it feel now?</h2>
-    <button type="button" class="pain-zero b0" data-sev="0" aria-label="0, no pain"><span class="n">0</span><span class="w">No pain 🎉</span></button>
+    <button type="button" class="pain-zero b0" data-sev="0" aria-label="0, no pain"><span class="n">0</span><span class="w">No pain</span></button>
     <div class="pain-grid" id="pain-grid"></div>
     <div class="where">
-      <span id="where-text"></span>
-      <button type="button" class="linkbtn" id="where-change" aria-expanded="false" aria-controls="where-edit">Change</button>
+      <span><i class="ti ti-map-pin" aria-hidden="true"></i> <span id="where-text"></span></span>
+      <button type="button" class="link" id="where-change" aria-expanded="false" aria-controls="where-edit">Change</button>
     </div>
     <div id="where-edit" hidden style="margin-top:8px">
       <label class="vh" for="where-input">Where it hurts</label>
@@ -471,23 +497,23 @@
 
   <!-- SAVED -->
   <section id="view-saved" class="view" hidden aria-labelledby="saved-title">
-    <div class="done-mark" aria-hidden="true">✓</div>
+    <div class="done" aria-hidden="true"><span class="orb"></span><span class="tick"><i class="ti ti-check"></i></span></div>
     <h2 class="saved-title" id="saved-title" tabindex="-1">Logged</h2>
     <p class="saved-sub" id="saved-sub"></p>
     <ul class="facts" id="saved-facts"></ul>
-    <div class="row" style="margin-bottom:10px">
-      <button type="button" class="btn btn-sig" data-go="home">Done</button>
-    </div>
-    <div class="row">
-      <button type="button" class="btn" data-go="detail">Add detail</button>
-      <button type="button" class="btn btn-danger" id="undo">Undo</button>
+    <div class="stack">
+      <button type="button" class="btn btn-ink btn-wide" data-go="home">Done</button>
+      <div class="row">
+        <button type="button" class="btn" data-go="detail">Add detail</button>
+        <button type="button" class="btn btn-danger" id="undo">Undo</button>
+      </div>
     </div>
   </section>
 
   <!-- DETAIL -->
   <section id="view-detail" class="view" hidden aria-labelledby="detail-title">
     <div class="flowbar">
-      <button type="button" class="back" data-go="saved">‹ Back</button>
+      <button type="button" class="back" data-go="saved" aria-label="Back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
       <span class="step">Optional</span>
     </div>
     <h2 class="ask" id="detail-title" tabindex="-1">Anything to add?</h2>
@@ -504,70 +530,59 @@
       <label for="note">Note</label>
       <input type="text" id="note" maxlength="140" autocomplete="off" placeholder="Squats felt heavy">
     </div>
-    <button type="button" class="cta" id="detail-save">Save detail</button>
+    <button type="button" class="btn btn-ink btn-wide" id="detail-save">Save detail</button>
   </section>
 
   <!-- HISTORY -->
   <section id="view-history" class="view" hidden aria-labelledby="hist-title">
-    <div class="topbar">
-      <p class="wordmark">Re<span>bound</span></p>
+    <div class="seg" role="group" aria-label="Time range">
+      <button type="button" class="chip" data-range="30" aria-pressed="true">30 days</button>
+      <button type="button" class="chip" data-range="91" aria-pressed="false">3 months</button>
     </div>
     <div id="hist-banner" class="banner" hidden>Showing fictional sample data. It isn't real and isn't medical data.</div>
+    <p class="eyebrow" id="hist-kicker"></p>
+    <h2 class="display" id="hist-title" tabindex="-1" style="margin-bottom:6px"></h2>
+    <p class="lead" id="hist-sub" style="margin-bottom:18px"></p>
 
-    <div class="seg" role="group" aria-label="Time range">
-      <button type="button" data-range="30" aria-pressed="true">30 days</button>
-      <button type="button" data-range="91" aria-pressed="false">3 months</button>
+    <div class="card">
+      <span class="c-head">Weekly average pain</span>
+      <div class="chart-cols" id="pain-chart" aria-hidden="true"></div>
+      <p class="small" id="pain-caption" style="margin-top:12px"></p>
     </div>
 
-    <section class="hero" aria-labelledby="hist-title">
-      <svg class="hero-arc" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
-        <path class="arc-line" d="M6 72 H34 M34 72 C 56 72, 70 34, 92 24"/>
-        <circle class="arc-ball" cx="104" cy="18" r="11"/>
-      </svg>
-      <p class="kicker" id="hist-kicker">Your story</p>
-      <h2 id="hist-title" tabindex="-1"></h2>
-      <p class="sub" id="hist-sub"></p>
+    <div class="card">
+      <span class="c-head">Pain-free sessions <span id="pf-total" style="font-weight:400;color:var(--muted)"></span></span>
+      <div class="chart-cols chart-short" id="pf-chart" aria-hidden="true"></div>
+    </div>
+    <table class="vh" id="chart-table"></table>
+
+    <dl class="stats" id="summary"></dl>
+
+    <section class="panel" id="hist-miles-card" hidden aria-labelledby="miles-title">
+      <h3 id="miles-title">Milestones</h3>
+      <ul class="miles" id="hist-miles"></ul>
     </section>
 
-    <div class="card chart">
-      <h3>Week by week</h3>
-      <figure>
-        <div id="chart"></div>
-        <figcaption id="chart-caption"></figcaption>
-      </figure>
-      <table class="vh" id="chart-table"></table>
-    </div>
+    <section class="panel" aria-labelledby="sessions-title">
+      <h3 id="sessions-title">All sessions</h3>
+      <ul class="rs" id="list"></ul>
+    </section>
 
     <div class="card">
-      <h3>In numbers</h3>
-      <dl class="summary" id="summary"></dl>
-    </div>
-
-    <div class="card" id="hist-miles-card" hidden>
-      <h3>Milestones</h3>
-      <ul class="miles" id="hist-miles"></ul>
-    </div>
-
-    <div class="card">
-      <h3>Sessions</h3>
-      <ul class="list" id="list"></ul>
-    </div>
-
-    <div class="card">
-      <h3>Demo</h3>
-      <p class="empty" style="margin-bottom:12px">Load 3 months of made-up sessions to see how Rebound looks over time. Your own entries are kept.</p>
+      <span class="c-head">Demo</span>
+      <p class="small" style="margin:6px 0 12px">Load 3 months of made-up sessions to see how Rebound looks over time. Your own entries are kept.</p>
       <div class="row">
-        <button type="button" class="btn btn-small" id="demo-load">Load sample data</button>
-        <button type="button" class="btn btn-small btn-danger" id="demo-clear">Clear sample data</button>
+        <button type="button" class="btn btn-small btn-ink" id="demo-load">Load sample data</button>
+        <button type="button" class="btn btn-small btn-danger" id="demo-clear" style="background:var(--card-2)">Clear sample data</button>
       </div>
       <div class="row" style="margin-top:10px">
-        <button type="button" class="btn btn-small" id="show-welcome">Show the welcome screen again</button>
+        <button type="button" class="btn btn-small" id="show-welcome" style="background:var(--card-2)">Show the welcome screen again</button>
       </div>
       <p class="small" id="demo-status" role="status" aria-live="polite"></p>
     </div>
 
     <div class="fineprint">
-      <p><strong>Not medical advice.</strong> Rebound shows what you logged, not a diagnosis. See a professional if you're worried.</p>
+      <p>Not medical advice. Rebound shows what you logged, not a diagnosis. See a professional if you're worried.</p>
       <p>Your entries stay on this device. No account, nothing uploaded.</p>
       <div class="qr-block">
         <div class="qr" id="qr" role="img" aria-label="QR code to open Rebound on your phone"></div>
@@ -578,8 +593,9 @@
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="Main" hidden>
-  <button type="button" data-tab="home" aria-current="page"><span class="i" aria-hidden="true">🏠</span>Home</button>
-  <button type="button" data-tab="history"><span class="i" aria-hidden="true">📈</span>History</button>
+  <button type="button" data-tab="home" aria-current="page"><i class="ti ti-home" aria-hidden="true"></i>Home</button>
+  <button type="button" class="tab-log" data-go="log1" aria-label="Log a session"><i class="ti ti-plus" aria-hidden="true"></i>Log</button>
+  <button type="button" data-tab="history"><i class="ti ti-chart-bar" aria-hidden="true"></i>History</button>
 </nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -591,9 +607,10 @@
   var KEY = "rebound.entries.v1";
   var LOC_KEY = "rebound.location.v1";
   var ONB_KEY = "rebound.onboarded.v1";
+  var NAME_KEY = "rebound.name.v1";
   var DEFAULT_LOC = "Left knee, inside";
   var LIVE_URL = "https://tombutterfield01-star.github.io/hackday/";
-  var EMOJI = { Gym: "🏋️", "Home strength": "💪", Run: "🏃", Walk: "🚶", Other: "✨", Rehab: "🧘" };
+  var ICON = { Gym: "ti-barbell", "Home strength": "ti-stretching", Run: "ti-run", Walk: "ti-walk", Other: "ti-sparkles", Rehab: "ti-stretching-2" };
 
   // ---------- Storage (this device only) ----------
   function loadEntries() {
@@ -631,11 +648,11 @@
     if (text != null) n.textContent = text;
     return n;
   }
+  function icon(name) { var i = el("i", "ti " + name); i.setAttribute("aria-hidden", "true"); return i; }
   function $(id) { return document.getElementById(id); }
   function fmtDate(ts) { return new Date(ts).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }); }
   function fmtTime(ts) { return new Date(ts).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); }
   function fmtShort(ts) { return new Date(ts).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function round1(n) { return Math.round(n * 10) / 10; }
   function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
   function sorted() { return entries.slice().sort(function (a, b) { return a.ts - b.ts; }); }
@@ -652,6 +669,7 @@
     var p = el("div", "pill " + band(sev));
     p.appendChild(el("b", null, String(sev)));
     p.appendChild(el("small", null, word(sev)));
+    p.setAttribute("role", "img");
     p.setAttribute("aria-label", "Pain " + sev + " out of 10, " + word(sev));
     return p;
   }
@@ -710,35 +728,21 @@
   function milestones(now) {
     var list = sorted(), out = [];
     if (!list.length) return out;
-    out.push({ ts: list[0].ts, ico: "🚩", text: "Started logging" });
+    out.push({ ts: list[0].ts, ico: "ti-flag", text: "Started logging" });
     var pf = list.find(function (e) { return e.severity === 0; });
-    if (pf) out.push({ ts: pf.ts, ico: "🌱", text: "First pain-free session (" + pf.activity + ")" });
+    if (pf) out.push({ ts: pf.ts, ico: "ti-plant", text: "First pain-free session (" + pf.activity + ")" });
     var pfr = list.find(function (e) { return e.severity === 0 && e.activity === "Run"; });
-    if (pfr && pfr !== pf) out.push({ ts: pfr.ts, ico: "🏃", text: "First pain-free run" });
+    if (pfr && pfr !== pf) out.push({ ts: pfr.ts, ico: "ti-run", text: "First pain-free run" });
     [10, 25, 50, 100, 250, 500].forEach(function (n) {
-      if (list.length >= n) out.push({ ts: list[n - 1].ts, ico: "⭐", text: n + " sessions logged" });
+      if (list.length >= n) out.push({ ts: list[n - 1].ts, ico: "ti-star", text: n + " sessions logged" });
     });
     var best = null;
     allWeeks(now).forEach(function (b) { if (b.painFree >= 3 && (!best || b.painFree > best.painFree)) best = b; });
     if (best) {
       var bestTs = best.items.reduce(function (m, e) { return Math.max(m, e.ts); }, 0);
-      out.push({ ts: bestTs, ico: "🌟", text: "Best pain-free week: " + best.painFree + " sessions" });
+      out.push({ ts: bestTs, ico: "ti-trophy", text: "Best pain-free week: " + best.painFree + " sessions" });
     }
     return out.sort(function (a, b) { return b.ts - a.ts; });
-  }
-  function renderMiles(ul, card, limit, now) {
-    var m = milestones(now).slice(0, limit);
-    ul.textContent = "";
-    card.hidden = !m.length;
-    m.forEach(function (x) {
-      var li = el("li");
-      li.appendChild(el("span", "ico", x.ico)).setAttribute("aria-hidden", "true");
-      var b = el("div");
-      b.appendChild(el("div", "t", x.text));
-      b.appendChild(el("div", "small", relDay(x.ts, now)));
-      li.appendChild(b);
-      ul.appendChild(li);
-    });
   }
 
   function weekStats(now) {
@@ -754,7 +758,7 @@
   function go(name, opts) {
     VIEWS.forEach(function (v) { $("view-" + v).hidden = v !== name; });
     tabbar.hidden = !(name === "home" || name === "history");
-    Array.prototype.forEach.call(tabbar.querySelectorAll("button"), function (b) {
+    Array.prototype.forEach.call(tabbar.querySelectorAll("[data-tab]"), function (b) {
       if (b.getAttribute("data-tab") === name) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
@@ -762,11 +766,11 @@
     if (name === "history") renderHistory();
     if (name === "log2") renderLog2();
     if (name === "detail") renderDetail();
-    if (name === "setup") renderSetup();
+    if (name === "setup") $("setup-error").textContent = "";
     if (name !== "home") $("home-toast").hidden = true;
     window.scrollTo(0, 0);
     if (!(opts && opts.noFocus)) {
-      var h = $("view-" + name).querySelector("h2");
+      var h = $("view-" + name).querySelector("h1, h2");
       if (h) h.focus({ preventScroll: true });
     }
   }
@@ -785,24 +789,15 @@
     return window.navigator.standalone === true ||
       (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
   }
-  function finishOnboarding() {
-    setItem(ONB_KEY, "1");
-    go("home");
-  }
+  function finishOnboarding() { setItem(ONB_KEY, "1"); go("home"); }
 
   $("w-start").addEventListener("click", function () { go("setup"); });
-  $("w-example").addEventListener("click", function () {
-    loadDemo();
-    setItem(ONB_KEY, "1");
-    go("home");
-  });
+  $("w-example").addEventListener("click", function () { loadDemo(); setItem(ONB_KEY, "1"); go("home"); });
 
   var locChoice = null;
   var locChips = document.querySelectorAll("[data-loc]");
   var locDetail = $("loc-detail");
-  function renderSetup() {
-    $("setup-error").textContent = "";
-  }
+  $("name-input").value = getItem(NAME_KEY, "");
   Array.prototype.forEach.call(locChips, function (c) {
     c.addEventListener("click", function () {
       Array.prototype.forEach.call(locChips, function (o) { o.setAttribute("aria-pressed", String(o === c)); });
@@ -821,70 +816,130 @@
     if (locChoice === "" && !detail) { $("setup-error").textContent = "Type where your injury is."; locDetail.focus(); return; }
     var loc = locChoice === "" ? detail : (detail ? locChoice + ", " + detail.charAt(0).toLowerCase() + detail.slice(1) : locChoice);
     saveLocation(loc);
+    var nm = $("name-input").value.trim();
+    if (nm) setItem(NAME_KEY, nm); else removeItem(NAME_KEY);
     if (isIOS() && !isStandalone()) go("install");
     else finishOnboarding();
   });
   $("install-skip").addEventListener("click", finishOnboarding);
 
   // ---------- Home ----------
-  function showToast(msg) {
-    var t = $("home-toast");
-    t.textContent = msg;
-    t.hidden = false;
+  var filter = "all";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"), function (b) {
+    b.addEventListener("click", function () {
+      filter = b.getAttribute("data-filter");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"), function (o) {
+        o.setAttribute("aria-pressed", String(o === b));
+      });
+      renderRecent(Date.now());
+    });
+  });
+
+  function showToast(msg) { var t = $("home-toast"); t.textContent = msg; t.hidden = false; }
+
+  function sessionRow(e, now, withDelete) {
+    var li = el("li");
+    var body = el("div");
+    body.style.minWidth = "0";
+    body.appendChild(el("p", "meta", relDay(e.ts, now) + " · " + fmtTime(e.ts)));
+    var title = el("p", "title");
+    title.appendChild(icon(ICON[e.activity] || "ti-sparkles"));
+    title.appendChild(document.createTextNode(" " + e.activity));
+    if (e.demo) title.appendChild(el("span", "tag-demo", "Sample"));
+    body.appendChild(title);
+    var extra = e.location + (e.types && e.types.length ? " · " + e.types.join(", ") : "");
+    body.appendChild(el("p", "note", extra));
+    if (e.note) body.appendChild(el("p", "note", e.note));
+    li.appendChild(body);
+    var right = el("div");
+    right.style.display = "flex"; right.style.flexDirection = "column"; right.style.alignItems = "flex-end"; right.style.gap = "8px";
+    right.appendChild(pill(e.severity));
+    if (withDelete) {
+      var del = el("button", "entry-del", "Delete");
+      del.type = "button";
+      del.setAttribute("aria-label", "Delete " + e.activity + " session on " + fmtDate(e.ts));
+      del.addEventListener("click", function () {
+        if (!window.confirm("Delete this " + e.activity + " session from " + fmtDate(e.ts) + "?")) return;
+        entries = entries.filter(function (x) { return x.id !== e.id; });
+        saveEntries();
+        renderHistory();
+      });
+      right.appendChild(del);
+    }
+    li.appendChild(right);
+    return li;
+  }
+
+  function renderRecent(now) {
+    var ul = $("recent");
+    ul.textContent = "";
+    var list = sorted().reverse().filter(function (e) {
+      return filter === "all" || (filter === "free" ? e.severity === 0 : e.severity > 0);
+    }).slice(0, 3);
+    if (!list.length) ul.appendChild(el("li", "empty", filter === "free" ? "No pain-free sessions yet. They'll show here." : "Nothing here yet."));
+    list.forEach(function (e) { ul.appendChild(sessionRow(e, now, false)); });
   }
 
   function renderHome() {
     var now = Date.now();
     var h = new Date(now).getHours();
-    $("greet").textContent = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-    $("home-banner").hidden = !entries.some(function (e) { return e.demo; });
+    var nm = getItem(NAME_KEY, "");
     var has = entries.length > 0;
+    $("greet").textContent = (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + (nm ? ", " + nm : "") +
+      (has ? " · Day " + dayNumber(now) : "");
+    $("home-banner").hidden = !entries.some(function (e) { return e.demo; });
 
-    var day = dayNumber(now);
-    $("hero-kicker").textContent = has ? "Day " + day + " of your rebound" : "Day 1 starts today";
-    var s = storyLines(allWeeks(now), "since you started");
+    var weeks = allWeeks(now);
+    var s = storyLines(weeks, "since you started");
     $("hero-title").textContent = s.title;
     $("hero-sub").textContent = s.sub;
 
     $("home-empty").hidden = has;
-    $("home-cards").hidden = !has;
-    if (has) {
-      var w = weekStats(now);
-      $("week-count").textContent = String(w.count);
-      $("week-count-sub").textContent = w.count === 1 ? "session" : "sessions";
-      $("pf-count").textContent = String(w.painFree);
-      $("pf-best").textContent = w.bestPainFree ? "Best week: " + w.bestPainFree : "Your first one will show here";
-      var C = 2 * Math.PI * 26;
-      var frac = w.bestPainFree ? Math.min(1, w.painFree / w.bestPainFree) : 0;
-      $("ring-fill").setAttribute("stroke-dasharray", (frac * C).toFixed(1) + " " + C.toFixed(1));
+    $("home-full").hidden = !has;
+    if (!has) return;
+
+    var t = trend(weeks);
+    if (t && t.early > 0) {
+      var pct = Math.round((t.late - t.early) / t.early * 100);
+      $("trend-num").textContent = (pct <= 0 ? "−" : "+") + Math.abs(pct) + "%";
+      $("trend-sub").textContent = "from " + round1(t.early) + " to " + round1(t.late) + " average pain";
+    } else {
+      var last = weeks.filter(function (b) { return b.avg != null; }).pop();
+      $("trend-num").textContent = last ? String(round1(last.avg)) : "–";
+      $("trend-sub").textContent = "average pain this week. Your trend appears after 3 weeks.";
     }
 
-    var list = sorted();
-    var last = list[list.length - 1];
-    $("last-card").hidden = !last;
-    var lb = $("last-body");
-    lb.textContent = "";
-    if (last) {
-      lb.appendChild(pill(last.severity));
-      var d = el("div");
-      d.appendChild(el("div", "t", (EMOJI[last.activity] || "") + " " + last.activity));
-      d.appendChild(el("div", "small", relDay(last.ts, now) + ", " + fmtTime(last.ts) + " · " + last.location));
-      if (last.note) d.appendChild(el("div", "small", last.note));
-      lb.appendChild(d);
+    var w = weekStats(now);
+    $("week-count").textContent = "";
+    $("week-count").appendChild(document.createTextNode(String(w.count)));
+    $("week-count").appendChild(el("small", null, w.count === 1 ? "session" : "sessions"));
+    $("pf-count").textContent = String(w.painFree);
+    $("pf-best").textContent = w.bestPainFree ? "best week: " + w.bestPainFree : "your first one shows here";
+    var pills = $("pf-pills");
+    pills.textContent = "";
+    var recent = weeks.slice(-8);
+    var maxPf = Math.max(1, Math.max.apply(null, recent.map(function (b) { return b.painFree; })));
+    recent.forEach(function (b) {
+      var sp = el("span", b.painFree ? null : "off");
+      sp.style.height = Math.max(18, b.painFree / maxPf * 100) + "%";
+      pills.appendChild(sp);
+    });
+
+    var m = milestones(now)[0];
+    $("mile-card").hidden = !m;
+    if (m) {
+      $("mile-when").textContent = "Milestone · " + relDay(m.ts, now);
+      $("mile-text").textContent = m.text;
     }
-    renderMiles($("home-miles"), $("home-miles-card"), 3, now);
+    renderRecent(now);
   }
-  $("start-log").addEventListener("click", function () { go("log1"); });
 
   // ---------- Logging flow ----------
   var draftActivity = null;
-  var current = null;   // the entry just saved
+  var current = null;
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-act]"), function (b) {
-    b.addEventListener("click", function () {
-      draftActivity = b.getAttribute("data-act");
-      go("log2");
-    });
+    b.addEventListener("click", function () { draftActivity = b.getAttribute("data-act"); go("log2"); });
   });
 
   var grid = $("pain-grid");
@@ -903,9 +958,12 @@
 
   var whereInput = $("where-input");
   function renderLog2() {
-    $("chosen-act").textContent = (EMOJI[draftActivity] || "") + " " + (draftActivity || "");
+    var c = $("chosen-act");
+    c.textContent = "";
+    c.appendChild(icon(ICON[draftActivity] || "ti-sparkles"));
+    c.appendChild(document.createTextNode(" " + (draftActivity || "")));
     var loc = loadLocation();
-    $("where-text").textContent = "📍 " + loc;
+    $("where-text").textContent = loc;
     whereInput.value = loc;
     $("where-edit").hidden = true;
     $("where-change").setAttribute("aria-expanded", "false");
@@ -917,7 +975,7 @@
     if (open) whereInput.focus();
   });
   whereInput.addEventListener("input", function () {
-    $("where-text").textContent = "📍 " + (whereInput.value.trim() || loadLocation());
+    $("where-text").textContent = whereInput.value.trim() || loadLocation();
   });
 
   function saveEntry(sev) {
@@ -939,18 +997,17 @@
     var facts = $("saved-facts");
     facts.textContent = "";
     function fact(t) { facts.appendChild(el("li", null, t)); }
-
-    $("saved-sub").textContent = (EMOJI[e.activity] || "") + " " + e.activity + " · pain " + e.severity + " out of 10 (" + word(e.severity) + ")";
+    $("saved-sub").textContent = e.activity + " · pain " + e.severity + " out of 10 (" + word(e.severity) + ")";
     if (first) {
-      $("saved-title").textContent = e.severity === 0 ? "Day 1, and pain-free! 🎉" : "Day 1 of your rebound.";
+      $("saved-title").textContent = e.severity === 0 ? "Day 1, and pain-free." : "Day 1 of your rebound.";
       fact("Log after every session, including pain-free ones. They count too.");
       fact("Your pattern starts to show after 2–3 weeks of logging.");
     } else {
-      $("saved-title").textContent = e.severity === 0 ? "Pain-free! 🎉" : "Logged";
+      $("saved-title").textContent = e.severity === 0 ? "Pain-free." : "Logged.";
       fact("That's " + plural(w.count, "session", "sessions") + " in the last 7 days.");
       if (e.severity === 0) {
         fact(w.painFree >= w.bestPainFree && w.painFree > 1
-          ? "Pain-free sessions this week: " + w.painFree + ". That's your best week yet. 🌟"
+          ? "Pain-free sessions this week: " + w.painFree + ". Your best week yet."
           : "Pain-free sessions this week: " + w.painFree + (w.bestPainFree > w.painFree ? " (best week: " + w.bestPainFree + ")." : "."));
       }
       if (prev && e.severity < prev.severity) {
@@ -971,7 +1028,6 @@
     showToast("Entry removed.");
   });
 
-  // Detail
   var noteInput = $("note");
   function renderDetail() {
     if (!current) return;
@@ -981,9 +1037,7 @@
     noteInput.value = current.note || "";
   }
   Array.prototype.forEach.call(document.querySelectorAll("[data-type]"), function (c) {
-    c.addEventListener("click", function () {
-      c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
-    });
+    c.addEventListener("click", function () { c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true")); });
   });
   $("detail-save").addEventListener("click", function () {
     if (current) {
@@ -1040,52 +1094,28 @@
       pctPain: count ? Math.round(withPain / count * 100) : 0,
       avg: count ? round1(total / count) : 0,
       worst: worst,
+      painFree: painFree,
       painFreePerWeek: round1(painFree / (spanDays / 7)),
       daysSinceFirst: entries.length ? Math.floor((now - firstEver) / DAY) : 0
     };
   }
 
-  function chartSVG(list, bks, days, now) {
-    var W = 360, H = 238, L = 30, R = 350, T = 24, B = 140, BT = 180, BB = 216;
-    var start = now - days * DAY;
-    function X(ts) { return L + (ts - start) / (now - start) * (R - L); }
-    function Y(s) { return B - (s / 10) * (B - T); }
-    var f = function (v) { return v.toFixed(1); };
-    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">';
-    s += '<text class="axis" x="' + L + '" y="12">Pain after activity (0 to 10)</text>';
-    [0, 5, 10].forEach(function (v) {
-      s += '<line class="grid" x1="' + L + '" x2="' + R + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/>';
-      s += '<text class="axis" x="' + (L - 6) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end">' + v + '</text>';
+  // Rounded pill-bar chart, one column per week
+  function pillChart(container, bks, value, max, fmt, extraClass) {
+    container.textContent = "";
+    var many = bks.length > 6;
+    bks.forEach(function (b, i) {
+      var v = value(b);
+      var col = el("div", "pc");
+      col.appendChild(el("span", "pc-val", v == null ? "–" : fmt(v)));
+      var track = el("div", "pc-track");
+      var bar = el("div", "pc-bar" + (extraClass ? " " + extraClass : "") + (i === bks.length - 1 ? " now" : "") + (v == null ? " none" : ""));
+      bar.style.height = v == null ? "14px" : (Math.max(0, Math.min(1, v / max)) * 100).toFixed(1) + "%";
+      track.appendChild(bar);
+      col.appendChild(track);
+      col.appendChild(el("span", "pc-lab", i === bks.length - 1 ? "Now" : (many ? "W" + (i + 1) : fmtShort(b.st))));
+      container.appendChild(col);
     });
-    list.forEach(function (e) {
-      s += '<circle class="dot" cx="' + f(X(e.ts)) + '" cy="' + f(Y(e.severity)) + '" r="2.6"/>';
-    });
-    bks.forEach(function (b) { b.cx = X((b.st + b.end) / 2); });
-    var d = "", pen = false;
-    bks.forEach(function (b) {
-      if (b.avg == null) { pen = false; return; }
-      d += (pen ? "L" : "M") + f(b.cx) + " " + f(Y(b.avg)) + " ";
-      pen = true;
-    });
-    if (d) s += '<path class="avg" d="' + d + '"/>';
-    bks.forEach(function (b) {
-      if (b.avg == null) return;
-      s += '<circle class="avgpt" cx="' + f(b.cx) + '" cy="' + f(Y(b.avg)) + '" r="3.5"/>';
-      s += '<text class="val" x="' + f(b.cx) + '" y="' + f(Y(b.avg) - 7) + '" text-anchor="middle">' + b.avg.toFixed(1) + '</text>';
-    });
-    var maxR = Math.max(4, Math.max.apply(null, bks.map(function (b) { return b.painFree; })));
-    var bw = (R - L) / bks.length * 0.55;
-    s += '<text class="axis" x="' + L + '" y="' + (BT - 12) + '">Pain-free sessions per week</text>';
-    bks.forEach(function (b) {
-      var h = b.painFree / maxR * (BB - BT);
-      s += '<rect class="bar" x="' + f(b.cx - bw / 2) + '" y="' + f(BB - h) + '" width="' + f(bw) + '" height="' + f(h) + '" rx="2"/>';
-      s += '<text class="val" x="' + f(b.cx) + '" y="' + f(BB - h - 3) + '" text-anchor="middle">' + b.painFree + '</text>';
-    });
-    s += '<line class="grid" x1="' + L + '" x2="' + R + '" y1="' + BB + '" y2="' + BB + '"/>';
-    s += '<text class="axis" x="' + L + '" y="' + (H - 4) + '">' + esc(fmtShort(start)) + '</text>';
-    s += '<text class="axis" x="' + R + '" y="' + (H - 4) + '" text-anchor="end">Today</text>';
-    s += '</svg>';
-    return s;
   }
 
   function renderHistory() {
@@ -1098,7 +1128,7 @@
 
     var bks = buckets(inRange, days, now);
     var label = days === 30 ? "the last 30 days" : "the last 3 months";
-    $("hist-kicker").textContent = days === 30 ? "Last 30 days" : "Last 3 months";
+    $("hist-kicker").textContent = (days === 30 ? "Last 30 days" : "Last 3 months") + " · " + fmtShort(from) + " to today";
     var t = trend(bks);
     if (!inRange.length) {
       $("hist-title").textContent = "Your story starts here.";
@@ -1112,76 +1142,61 @@
       $("hist-sub").textContent = s.sub;
     }
 
-    // Chart
-    if (!inRange.length) {
-      $("chart").innerHTML = "";
-      $("chart").appendChild(el("p", "empty", "Your chart appears here once you've logged a session."));
-      $("chart-caption").textContent = "";
-      $("chart-table").textContent = "";
-    } else {
-      $("chart").innerHTML = chartSVG(inRange, bks, days, now);
-      var withData = bks.filter(function (b) { return b.avg != null; });
-      var first = withData[0], last = withData[withData.length - 1];
-      $("chart-caption").textContent = "Weekly average pain went from " + round1(first.avg) + " in the week of " + fmtShort(first.st) +
-        " to " + round1(last.avg) + " in the latest week. Pain-free sessions went from " + first.painFree + " to " + last.painFree +
-        " a week. Red line and numbers: weekly average pain. Grey dots: each session. Green bars: pain-free sessions that week.";
-      var tbl = $("chart-table");
-      tbl.textContent = "";
-      tbl.appendChild(el("caption", null, "Weekly summary"));
-      var head = el("tr");
-      ["Week starting", "Sessions", "Average pain", "Pain-free sessions"].forEach(function (h) { head.appendChild(el("th", null, h)); });
-      tbl.appendChild(head);
-      bks.forEach(function (b) {
-        var tr = el("tr");
-        tr.appendChild(el("td", null, fmtShort(b.st)));
-        tr.appendChild(el("td", null, String(b.items.length)));
-        tr.appendChild(el("td", null, b.avg == null ? "none logged" : String(round1(b.avg))));
-        tr.appendChild(el("td", null, String(b.painFree)));
-        tbl.appendChild(tr);
-      });
-    }
+    pillChart($("pain-chart"), bks, function (b) { return b.avg; }, 10, function (v) { return v.toFixed(1); });
+    var maxPf = Math.max(3, Math.max.apply(null, bks.map(function (b) { return b.painFree; })));
+    pillChart($("pf-chart"), bks, function (b) { return b.items.length ? b.painFree : null; }, maxPf, String, "pf");
 
-    // Numbers
+    var withData = bks.filter(function (b) { return b.avg != null; });
+    $("pain-caption").textContent = withData.length
+      ? "Out of 10, with each week's number above its bar. The darkest bar is the latest week. From " + round1(withData[0].avg) + " in the week of " + fmtShort(withData[0].st) + " to " + round1(withData[withData.length - 1].avg) + " now."
+      : "Your chart fills in as you log.";
+
+    var tbl = $("chart-table");
+    tbl.textContent = "";
+    tbl.appendChild(el("caption", null, "Weekly summary"));
+    var head = el("tr");
+    ["Week starting", "Sessions", "Average pain", "Pain-free sessions"].forEach(function (h) { head.appendChild(el("th", null, h)); });
+    tbl.appendChild(head);
+    bks.forEach(function (b) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, fmtShort(b.st)));
+      tr.appendChild(el("td", null, String(b.items.length)));
+      tr.appendChild(el("td", null, b.avg == null ? "none logged" : String(round1(b.avg))));
+      tr.appendChild(el("td", null, String(b.painFree)));
+      tbl.appendChild(tr);
+    });
+
     var sm = summarise(inRange, days, now);
+    $("pf-total").textContent = "· " + sm.painFree + " total";
     var sum = $("summary");
     sum.textContent = "";
     sum.appendChild(stat("Sessions", String(sm.count)));
     sum.appendChild(stat("With pain", sm.count ? sm.pctPain + "%" : "–"));
     sum.appendChild(stat("Average pain", sm.count ? sm.avg + " " + word(Math.round(sm.avg)) : "–"));
-    sum.appendChild(stat("Hurts most after", sm.worst ? sm.worst.name + " " + round1(sm.worst.avg) : "–"));
+    sum.appendChild(stat("Hurts most after", sm.worst ? sm.worst.name : "–"));
     sum.appendChild(stat("Pain-free per week", sm.count ? String(sm.painFreePerWeek) : "–"));
     sum.appendChild(stat("Days logging", entries.length ? String(sm.daysSinceFirst + 1) : "–"));
 
-    renderMiles($("hist-miles"), $("hist-miles-card"), 6, now);
+    var ms = milestones(now).slice(0, 6);
+    $("hist-miles-card").hidden = !ms.length;
+    var mul = $("hist-miles");
+    mul.textContent = "";
+    ms.forEach(function (x) {
+      var li = el("li");
+      var ic = el("span", "ico");
+      ic.appendChild(icon(x.ico));
+      li.appendChild(ic);
+      var bd = el("div");
+      bd.appendChild(el("div", "t", x.text));
+      bd.appendChild(el("div", "small", relDay(x.ts, now)));
+      li.appendChild(bd);
+      mul.appendChild(li);
+    });
 
-    // Sessions
     var listEl = $("list");
     listEl.textContent = "";
     if (!inRange.length) listEl.appendChild(el("li", "empty", "No sessions in this range yet."));
-    inRange.forEach(function (e) {
-      var li = el("li", "entry");
-      li.appendChild(pill(e.severity));
-      var body = el("div", "body");
-      var title = el("div", "title", (EMOJI[e.activity] || "") + " " + e.activity);
-      if (e.demo) title.appendChild(el("span", "tag-demo", "Sample"));
-      body.appendChild(title);
-      var meta = fmtDate(e.ts) + ", " + fmtTime(e.ts) + " · " + e.location;
-      if (e.types && e.types.length) meta += " · " + e.types.join(", ");
-      body.appendChild(el("div", "meta", meta));
-      if (e.note) body.appendChild(el("div", "note", e.note));
-      li.appendChild(body);
-      var del = el("button", "btn btn-small btn-danger", "Delete");
-      del.type = "button";
-      del.setAttribute("aria-label", "Delete " + e.activity + " session on " + fmtDate(e.ts));
-      del.addEventListener("click", function () {
-        if (!window.confirm("Delete this " + e.activity + " session from " + fmtDate(e.ts) + "?")) return;
-        entries = entries.filter(function (x) { return x.id !== e.id; });
-        saveEntries();
-        renderHistory();
-      });
-      li.appendChild(del);
-      listEl.appendChild(li);
-    });
+    inRange.forEach(function (e) { listEl.appendChild(sessionRow(e, now, true)); });
   }
 
   // ---------- Demo data (fictional) ----------
@@ -1208,7 +1223,7 @@
       var ease = p * p * (3 - 2 * p);
       var plan = [];
       if (rnd() < 0.38) plan.push(["Gym", 18]);
-      if (rnd() < 0.1 + 0.4 * ease) plan.push(["Home strength", 21]);   // quick home sessions become a habit
+      if (rnd() < 0.1 + 0.4 * ease) plan.push(["Home strength", 21]);
       if (rnd() < 0.14 + 0.06 * ease) plan.push(["Run", 7]);
       if (rnd() < 0.2) plan.push(["Walk", 12]);
       if (rnd() < 0.04) plan.push(["Other", 15]);
@@ -1216,9 +1231,9 @@
         var act = a[0];
         var sev = base[act] * (1 - 0.55 * ease) + (rnd() * 2.4 - 1.2);
         var rough = d >= 40 && d <= 46;
-        if (rough) sev += 1.5;   // one rough week
+        if (rough) sev += 1.5;
         sev = Math.max(0, Math.min(10, Math.round(sev)));
-        if (!rough && rnd() < 0.3 * ease) sev = 0;   // pain-free days grow steadily
+        if (!rough && rnd() < 0.3 * ease) sev = 0;
         var types = sev >= 6 ? [pick(["Sharp", "Swollen"])] : sev >= 3 ? ["Ache"] : sev >= 1 ? ["Stiff"] : [];
         var bandName = sev >= 6 ? "high" : sev >= 3 ? "mid" : sev >= 1 ? "low" : "zero";
         var dt = new Date(today);
@@ -1252,10 +1267,7 @@
     $("demo-status").textContent = before === entries.length ? "There was no sample data to clear." : "Sample data cleared. Your own entries are kept.";
     renderHistory();
   });
-  $("show-welcome").addEventListener("click", function () {
-    removeItem(ONB_KEY);
-    go("welcome");
-  });
+  $("show-welcome").addEventListener("click", function () { removeItem(ONB_KEY); go("welcome"); });
 
   // ---------- QR code (wide screens only) ----------
   try {
@@ -1272,7 +1284,6 @@
     navigator.serviceWorker.register("sw.js").catch(function () {});
   }
 
-  // ---------- Start ----------
   var onboarded = getItem(ONB_KEY, "") === "1" || entries.length > 0;
   go(onboarded ? "home" : "welcome", { noFocus: true });
 })();
