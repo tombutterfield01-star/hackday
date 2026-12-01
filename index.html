@@ -329,6 +329,34 @@
     .tabbar button[aria-current="page"] { color: var(--text); font-weight: 500; }
     .tabbar .tab-log { flex: 0 0 auto; padding: 0 20px; background: var(--ink); color: var(--on-ink); font-weight: 500; }
 
+
+    /* Voice logging */
+    .voice-cta { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 16px; margin: 0 0 12px; border: 0; border-radius: var(--r-lg); background: var(--ink); color: var(--on-ink); text-align: left; cursor: pointer; }
+    .voice-cta .ico { width: 44px; height: 44px; border-radius: var(--r-sm); background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center; flex: none; }
+    .voice-cta .ico .ti { font-size: 1.4rem; }
+    .voice-cta b { display: block; font-weight: 500; font-size: 1.1rem; }
+    .voice-cta .d { display: block; font-size: 0.88rem; color: var(--on-ink); }
+    .mic { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 160px; margin: 0 0 12px; border: 0; border-radius: var(--r-lg); background: var(--card); cursor: pointer; font-size: 1.05rem; font-weight: 500; }
+    .mic .ti { width: 76px; height: 76px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center; font-size: 2.1rem; }
+    .mic[aria-pressed="true"] .ti { background: var(--ink); color: var(--on-ink); animation: listen 1.3s ease-in-out infinite; }
+    @keyframes listen { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 50% { box-shadow: 0 0 0 16px transparent; } }
+    textarea { width: 100%; min-height: 100px; padding: 12px 16px; border: 1.5px solid var(--chip-line); border-radius: var(--r-md); background: var(--card); color: var(--text); font: inherit; resize: vertical; }
+    textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .quote { background: var(--card); border-radius: var(--r-md); padding: 12px 16px; margin: 0 0 18px; font-style: italic; overflow-wrap: anywhere; }
+    .sev-chips .chip { min-width: 48px; padding: 0 10px; }
+    .readout { margin: 8px 0 0; color: var(--muted); min-height: 1.3em; }
+    .learned { color: var(--good); font-weight: 500; }
+
+    /* This week card */
+    .wk { display: flex; flex-wrap: wrap; gap: 14px 0; margin-top: 14px; }
+    .wk-item { flex: 1 1 6rem; display: flex; flex-direction: column; padding-right: 10px; }
+    .wk-num { font-size: 2.1rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; }
+    .wk-num.good { color: var(--good); }
+    .wk-lab { color: var(--muted); font-size: 0.88rem; }
+    .wk-compare { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.98rem; }
+    .wk-compare .ti { font-size: 1.25rem; flex: none; }
+    .chip .ti { font-size: 1.1rem; margin-right: 6px; vertical-align: -2px; }
+    .more-acts { margin-top: 12px; }
     @media (prefers-contrast: more) {
       :root { --muted: #3d4046; --chip-line: #3d4046; }
       .card, .panel, .stat, .tile, .pain, .pain-zero, .facts li, .points li, .tabbar { outline: 1.5px solid var(--chip-line); outline-offset: -1.5px; }
@@ -337,7 +365,7 @@
       :root { --muted: #d0d2d7; --chip-line: #d0d2d7; }
     }
     @media (prefers-reduced-motion: reduce) {
-      body, .view, .draw, .done .tick { animation: none; }
+      body, .view, .draw, .done .tick, .mic .ti { animation: none; }
       .dchart .draw { stroke-dasharray: none; }
     }
   </style>
@@ -353,7 +381,7 @@
     <ul class="points">
       <li><i class="ti ti-check" aria-hidden="true"></i><div><b>10 seconds after every session</b><span class="d">Two taps: what you did, and how it feels.</span></div></li>
       <li><i class="ti ti-chart-bar" aria-hidden="true"></i><div><b>Patterns, not memory</b><span class="d">See how pain changes over weeks and months.</span></div></li>
-      <li><i class="ti ti-lock" aria-hidden="true"></i><div><b>Private by default</b><span class="d">Stays on your phone. No account, nothing uploaded.</span></div></li>
+      <li><i class="ti ti-lock" aria-hidden="true"></i><div><b>Private by default</b><span class="d">Entries stay on your phone. No account needed.</span></div></li>
     </ul>
     <div class="stack">
       <button type="button" class="btn btn-ink btn-wide" id="w-start">Get started</button>
@@ -363,13 +391,34 @@
   </section>
 
   <!-- SETUP -->
-  <section id="view-setup" class="view" hidden aria-labelledby="setup-title">
+  <!-- SETUP STEP 1: name -->
+  <section id="view-setup-name" class="view" hidden aria-labelledby="sn-title">
     <div class="flowbar">
       <button type="button" class="back" data-go="welcome" aria-label="Back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
-      <span class="step">Setup</span>
+      <span class="step">Step 1 of 3</span>
+    </div>
+    <h2 class="ask" id="sn-title" tabindex="-1">What should Rebound call you?</h2>
+    <p class="lede">Optional. It's only used to greet you, and it stays on this device.</p>
+    <div class="field">
+      <label class="vh" for="name-input">Your first name</label>
+      <input type="text" id="name-input" maxlength="24" autocomplete="given-name" placeholder="Your first name">
+    </div>
+    <div class="stack">
+      <button type="button" class="btn btn-ink btn-wide" id="sn-next">Continue</button>
+      <button type="button" class="btn btn-wide" id="sn-skip">Skip</button>
+    </div>
+  </section>
+
+  <!-- SETUP STEP 2: injury -->
+  <section id="view-setup" class="view" hidden aria-labelledby="setup-title">
+    <div class="flowbar">
+      <button type="button" class="back" data-go="setup-name" aria-label="Back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+      <span class="step">Step 2 of 3</span>
     </div>
     <h2 class="ask" id="setup-title" tabindex="-1">Where's your injury?</h2>
     <p class="lede">Rebound fills this in each time you log. You can change it any time.</p>
+    <button type="button" class="voice-cta" id="inj-mic" hidden aria-pressed="false"><span class="ico"><i class="ti ti-microphone" aria-hidden="true" id="inj-mic-icon"></i></span><span><b id="inj-mic-label">Say it</b><span class="d">For example: “My left knee, on the inside”</span></span></button>
+    <p class="small" id="inj-heard" aria-live="polite" style="margin:-4px 0 14px"></p>
     <div class="field">
       <div class="chips" role="group" aria-labelledby="setup-title">
         <button type="button" class="chip" data-loc="Left knee" aria-pressed="false">Left knee</button>
@@ -385,18 +434,27 @@
       <label for="loc-detail" id="loc-detail-label">More detail <span class="small">(optional)</span></label>
       <input type="text" id="loc-detail" maxlength="40" autocomplete="off" placeholder="Inside, below the kneecap">
     </div>
-    <div class="field">
-      <label for="name-input">What should Rebound call you? <span class="small">(optional)</span></label>
-      <input type="text" id="name-input" maxlength="24" autocomplete="given-name" placeholder="Your first name">
-    </div>
     <button type="button" class="btn btn-ink btn-wide" id="setup-next">Continue</button>
     <p class="error" id="setup-error" role="alert"></p>
+  </section>
+
+  <!-- SETUP STEP 3: usual activities -->
+  <section id="view-setup-acts" class="view" hidden aria-labelledby="sa-title">
+    <div class="flowbar">
+      <button type="button" class="back" data-go="setup" aria-label="Back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+      <span class="step">Step 3 of 3</span>
+    </div>
+    <h2 class="ask" id="sa-title" tabindex="-1">What do you usually do?</h2>
+    <p class="lede">Pick as many as you like. They become your quick-log buttons. Anything else is one tap away under More activities.</p>
+    <div class="chips" role="group" aria-labelledby="sa-title" id="sa-chips"></div>
+    <p class="error" id="sa-error" role="alert"></p>
+    <button type="button" class="btn btn-ink btn-wide" id="sa-next" style="margin-top:8px">Finish setup</button>
   </section>
 
   <!-- INSTALL TIP (iPhone Safari only) -->
   <section id="view-install" class="view" hidden aria-labelledby="install-title">
     <div class="flowbar">
-      <button type="button" class="back" data-go="setup" aria-label="Back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+      <button type="button" class="back" data-go="setup-acts" aria-label="Back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
       <span class="step">One last thing</span>
     </div>
     <h2 class="ask" id="install-title" tabindex="-1">Add Rebound to your Home Screen</h2>
@@ -435,26 +493,21 @@
 
     <div id="home-full">
       <button type="button" class="card feature" data-go="history">
-        <span class="c-head">Pain trend <i class="ti ti-chevron-right" aria-hidden="true"></i></span>
+        <span class="c-head"><span id="trend-head">Pain trend</span> <i class="ti ti-chevron-right" aria-hidden="true"></i></span>
         <span class="feature-row"><span class="c-num" id="trend-num"></span><span class="trend-word" id="trend-word"></span></span>
         <span class="c-sub" id="trend-sub"></span>
         <span class="dchart" id="trend-chart" aria-hidden="true"></span>
         <span class="legend" aria-hidden="true"><span><i class="k k-avg"></i>Weekly average</span><span><i class="k k-pf"></i>Pain-free</span><span><i class="k k-dot"></i>Each session</span></span>
       </button>
-      <div class="pair">
-        <button type="button" class="card" data-go="history">
-          <span class="c-head">This week <i class="ti ti-chevron-right" aria-hidden="true"></i></span>
-          <span class="c-num" id="week-count"></span>
-          <span class="c-sub" id="week-sub"></span>
-          <span class="pills" id="week-pills" aria-hidden="true"></span>
-        </button>
-        <button type="button" class="card" data-go="history">
-          <span class="c-head">Pain-free <i class="ti ti-chevron-right" aria-hidden="true"></i></span>
-          <span class="c-num" id="pf-count"></span>
-          <span class="c-sub" id="pf-best"></span>
-          <span class="pills good" id="pf-pills" aria-hidden="true"></span>
-        </button>
-      </div>
+      <button type="button" class="card" data-go="history">
+        <span class="c-head">This week <i class="ti ti-chevron-right" aria-hidden="true"></i></span>
+        <span class="wk">
+          <span class="wk-item"><span class="wk-num" id="wk-sessions"></span><span class="wk-lab" id="wk-sessions-lab">sessions</span></span>
+          <span class="wk-item"><span class="wk-num good" id="wk-pf"></span><span class="wk-lab">pain-free</span></span>
+          <span class="wk-item"><span class="wk-num" id="wk-avg"></span><span class="wk-lab">average pain</span></span>
+        </span>
+        <span class="wk-compare" id="wk-compare"></span>
+      </button>
 
       <div class="card accent" id="mile-card" hidden>
         <span class="c-head"><span id="mile-when"></span> <i class="ti ti-trophy" aria-hidden="true"></i></span>
@@ -477,7 +530,7 @@
 
     <div class="fineprint">
       <p>Not medical advice. Rebound shows what you logged, not a diagnosis. See a professional if you're worried.</p>
-      <p>Your entries stay on this device. No account, nothing uploaded.</p>
+      <p>Your entries stay on this device. No account. If you use the mic, your browser's speech service turns your voice into text; only the text is saved.</p>
     </div>
   </main>
 
@@ -488,14 +541,60 @@
       <span class="step">Step 1 of 2</span>
     </div>
     <h2 class="ask" id="log1-title" tabindex="-1">What did you do?</h2>
-    <div class="tiles">
-      <button type="button" class="tile" data-act="Gym"><span class="ico"><i class="ti ti-barbell" aria-hidden="true"></i></span><span class="name">Gym</span></button>
-      <button type="button" class="tile" data-act="Home strength"><span class="ico"><i class="ti ti-stretching" aria-hidden="true"></i></span><span class="name">Home strength</span></button>
-      <button type="button" class="tile" data-act="Run"><span class="ico"><i class="ti ti-run" aria-hidden="true"></i></span><span class="name">Run</span></button>
-      <button type="button" class="tile" data-act="Walk"><span class="ico"><i class="ti ti-walk" aria-hidden="true"></i></span><span class="name">Walk</span></button>
-      <button type="button" class="tile wide" data-act="Other"><span class="ico"><i class="ti ti-sparkles" aria-hidden="true"></i></span><span class="name">Other</span></button>
-    </div>
+    <button type="button" class="voice-cta" data-go="voice"><span class="ico"><i class="ti ti-microphone" aria-hidden="true"></i></span><span><b>Say it instead</b><span class="d">Describe it in your own words</span></span></button>
+    <div class="tiles" id="tiles"></div>
+    <button type="button" class="link more-acts" id="more-acts-btn" aria-expanded="false" aria-controls="more-acts">More activities</button>
+    <div class="chips" id="more-acts" hidden style="margin-top:8px"></div>
   </section>
+
+  <!-- SAY IT: voice or typed description -->
+  <section id="view-voice" class="view" hidden aria-labelledby="voice-title">
+    <div class="flowbar">
+      <button type="button" class="back" data-go="log1" aria-label="Back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+      <span class="step">Say it</span>
+    </div>
+    <h2 class="ask" id="voice-title" tabindex="-1">How did it go?</h2>
+    <p class="lede">Say what you did and how it feels, in your own words. For example: “Leg day, pain about a three, a bit stiff after squats.”</p>
+    <button type="button" class="mic" id="mic-btn" aria-pressed="false" hidden><i class="ti ti-microphone" aria-hidden="true" id="mic-icon"></i><span id="mic-label">Tap to speak</span></button>
+    <label class="label-strong" for="voice-text" id="voice-text-label" style="display:block;margin-bottom:8px">Or type it</label>
+    <textarea id="voice-text" rows="3" maxlength="300" placeholder="Leg day, pain about a three, a bit stiff"></textarea>
+    <p class="small" id="voice-hint"></p>
+    <p class="error" id="voice-error" role="alert"></p>
+    <button type="button" class="btn btn-ink btn-wide" id="voice-next">Check it</button>
+    <p class="small" style="margin-top:14px">If you use the mic, your browser's speech service (Apple or Google) turns your voice into text. Only the text is saved, on this device.</p>
+  </section>
+
+  <!-- CHECK: confirm what Rebound understood -->
+  <section id="view-confirm" class="view" hidden aria-labelledby="confirm-title">
+    <div class="flowbar">
+      <button type="button" class="back" data-go="voice" aria-label="Back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+      <span class="step">Check</span>
+    </div>
+    <h2 class="ask" id="confirm-title" tabindex="-1">Check and save</h2>
+    <p class="quote" id="confirm-quote"></p>
+    <div class="field">
+      <span class="label-strong" id="c-act-label">Activity</span>
+      <div class="chips" role="group" aria-labelledby="c-act-label" id="c-acts"></div>
+      <p class="readout" id="c-act-read"></p>
+    </div>
+    <div class="field">
+      <span class="label-strong" id="c-sev-label">Pain afterwards <span class="small">(0 no pain, 10 worst)</span></span>
+      <div class="chips sev-chips" role="group" aria-labelledby="c-sev-label" id="c-sev"></div>
+      <p class="readout" id="c-sev-read" aria-live="polite"></p>
+    </div>
+    <div class="field">
+      <span class="label-strong" id="c-type-label">Type <span class="small">(optional)</span></span>
+      <div class="chips" role="group" aria-labelledby="c-type-label" id="c-types"></div>
+    </div>
+    <div class="field">
+      <label for="c-note">Note</label>
+      <input type="text" id="c-note" maxlength="140" autocomplete="off">
+    </div>
+    <p class="small" id="c-where"></p>
+    <p class="error" id="confirm-error" role="alert"></p>
+    <button type="button" class="btn btn-ink btn-wide" id="confirm-save">Save</button>
+  </section>
+
 
   <!-- LOG STEP 2 -->
   <section id="view-log2" class="view" hidden aria-labelledby="log2-title">
@@ -598,13 +697,13 @@
         <button type="button" class="btn btn-small" id="show-welcome" style="background:var(--card-2)">Show the welcome screen again</button>
         <button type="button" class="btn btn-small btn-danger" id="reset-all" style="background:var(--card-2)">Reset Rebound (start empty)</button>
       </div>
-      <p class="small" style="margin-top:8px">Reset deletes every entry on this device, including your own, plus your injury and name, then shows the welcome screen.</p>
+      <p class="small" style="margin-top:8px">Reset deletes every entry on this device, including your own, plus your injury, name, new activities and learned words, then shows the welcome screen.</p>
       <p class="small" id="demo-status" role="status" aria-live="polite"></p>
     </div>
 
     <div class="fineprint">
       <p>Not medical advice. Rebound shows what you logged, not a diagnosis. See a professional if you're worried.</p>
-      <p>Your entries stay on this device. No account, nothing uploaded.</p>
+      <p>Your entries stay on this device. No account. If you use the mic, your browser's speech service turns your voice into text; only the text is saved.</p>
       <div class="qr-block">
         <div class="qr" id="qr" role="img" aria-label="QR code to open Rebound on your phone"></div>
         <p>Scan to open Rebound on your phone.</p>
@@ -632,6 +731,7 @@
   var DEFAULT_LOC = "Left knee, inside";
   var LIVE_URL = "https://tombutterfield01-star.github.io/hackday/";
   var ICON = { Gym: "ti-barbell", "Home strength": "ti-stretching", Run: "ti-run", Walk: "ti-walk", Other: "ti-sparkles", Rehab: "ti-stretching-2" };
+  function iconFor(a) { return ICON[a] || "ti-flame"; }
 
   // ---------- Storage (this device only) ----------
   function loadEntries() {
@@ -773,21 +873,213 @@
     return { count: last7.length, painFree: painFree, bestPainFree: best };
   }
 
+
+  // ---------- Voice logging: understanding and learning, all on this device ----------
+  var ACT_KEY = "rebound.activities.v1";
+  var LEARN_KEY = "rebound.learned.v1";
+  var CATALOG = [["Gym", "ti-barbell"], ["Home strength", "ti-stretching"], ["Run", "ti-run"], ["Walk", "ti-walk"],
+    ["Cycling", "ti-bike"], ["Swimming", "ti-swimming"], ["Yoga", "ti-yoga"], ["Pilates", "ti-stretching-2"],
+    ["Hiking", "ti-trekking"], ["Football", "ti-ball-football"], ["Tennis or padel", "ti-ball-tennis"],
+    ["Basketball", "ti-ball-basketball"], ["Golf", "ti-golf"], ["Climbing", "ti-mountain"], ["Dance", "ti-music"],
+    ["Class or HIIT", "ti-heartbeat"], ["Rowing", "ti-kayak"]];
+  CATALOG.forEach(function (c) { ICON[c[0]] = c[1]; });
+  var BUILTIN = CATALOG.map(function (c) { return c[0]; });
+  var MY_KEY = "rebound.myacts.v1";
+  var DEFAULT_MINE = ["Gym", "Home strength", "Run", "Walk"];
+  function getJSON(k, fallback) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? fallback : v; } catch (e) { return fallback; } }
+  function setJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function customActivities() { var a = getJSON(ACT_KEY, []); return Array.isArray(a) ? a : []; }
+  function sortCat(list) { return list.slice().sort(function (a, b) { return BUILTIN.indexOf(a) - BUILTIN.indexOf(b); }); }
+  function myActivities() {
+    var m = getJSON(MY_KEY, null);
+    m = Array.isArray(m) ? m.filter(function (a) { return BUILTIN.indexOf(a) !== -1; }) : [];
+    return m.length ? m : DEFAULT_MINE.slice();
+  }
+  function addMine(a) {
+    if (BUILTIN.indexOf(a) === -1) return;
+    var m = myActivities();
+    if (m.indexOf(a) === -1) { m.push(a); setJSON(MY_KEY, sortCat(m)); }
+  }
+  // Quick-log buttons: your usual activities, your own new ones, then Other
+  function allActivities() { return sortCat(myActivities()).concat(customActivities()).concat(["Other"]); }
+  // Everything Rebound knows, for understanding speech
+  function allKnown() { return BUILTIN.concat(customActivities()).concat(["Other"]); }
+  function learned() { var l = getJSON(LEARN_KEY, {}); return l && typeof l === "object" ? l : {}; }
+
+  var NUMW = { zero: 0, nil: 0, none: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  var UNIT = /^(k|km|kms|mi|mile|miles|min|mins|minute|minutes|hr|hrs|hour|hours|set|sets|rep|reps|x|kg|kgs|lb|lbs|kilo|kilos|lap|laps|metres|meters|m|times|days|weeks|am|pm)$/;
+  var SYN = {
+    "Gym": ["gym", "weights", "lifting", "lifted", "lift", "leg day", "legs day", "squat", "squats", "deadlift", "deadlifts", "bench press", "crossfit", "strength class", "spin class", "spin", "pump class", "lunges", "lunge", "leg press", "step ups", "training"],
+    "Home strength": ["home strength", "at home", "home workout", "home session", "stretches", "stretching", "stretched", "physio", "exercises", "resistance band", "bands", "bodyweight", "mobility", "rehab", "strength work"],
+    "Run": ["run", "ran", "running", "jog", "jogged", "jogging", "5k", "10k", "parkrun", "sprint", "sprints", "treadmill"],
+    "Walk": ["walk", "walked", "walking", "stroll", "dog walk"],
+    "Cycling": ["cycling", "cycle", "cycled", "bike", "biked", "biking", "bike ride", "peloton"],
+    "Swimming": ["swim", "swam", "swimming", "pool", "lengths"],
+    "Yoga": ["yoga", "vinyasa", "hot yoga"],
+    "Pilates": ["pilates", "reformer"],
+    "Hiking": ["hike", "hiked", "hiking", "trek", "trekking", "hill walk"],
+    "Football": ["football", "soccer", "five a side", "5 a side", "five-a-side"],
+    "Tennis or padel": ["tennis", "padel", "squash", "badminton", "pickleball"],
+    "Basketball": ["basketball", "netball"],
+    "Golf": ["golf"],
+    "Climbing": ["climbing", "climb", "bouldering"],
+    "Dance": ["dance", "dancing", "salsa", "zumba"],
+    "Class or HIIT": ["hiit", "bootcamp", "circuit", "circuits", "class"],
+    "Rowing": ["rowing", "rower", "erg", "kayak", "kayaking"]
+  };
+  // Understand "my left knee, on the inside" during setup
+  var BODY = [["knees", "knees"], ["knee", "knee"], ["ankles", "ankles"], ["ankle", "ankle"], ["hip", "hip"], ["shoulder", "shoulder"],
+    ["elbow", "elbow"], ["wrist", "wrist"], ["hamstring", "hamstring"], ["achilles", "Achilles"], ["foot", "foot"], ["calf", "calf"],
+    ["shin", "shin"], ["groin", "groin"], ["neck", "neck"], ["hand", "hand"], ["lower back", "lower back"], ["upper back", "upper back"], ["back", "back"]];
+  function parseInjury(text) {
+    var n = norm(text);
+    var side = has(n, "both") ? "Both" : has(n, "left") ? "Left" : has(n, "right") ? "Right" : "";
+    var part = null, after = -1;
+    BODY.forEach(function (p) {
+      if (part || !has(n, p[0])) return;
+      part = p[1];
+      after = n.indexOf(" " + p[0] + " ") + p[0].length + 1;
+    });
+    var detail = "";
+    if (part) {
+      detail = n.slice(after).trim().split(" ").filter(function (w) {
+        return w && ["on", "the", "of", "my", "it's", "its", "is", "a", "bit", "in", "at", "side", "and", "just"].indexOf(w) === -1;
+      }).join(" ").slice(0, 40);
+    }
+    var label = null;
+    if (part) {
+      label = side === "Both" ? "Both " + part.replace(/s?$/, "s") : side ? side + " " + part : part.charAt(0).toUpperCase() + part.slice(1);
+    }
+    return { label: label, detail: detail };
+  }
+
+  var TYPEW = {
+    Sharp: ["sharp", "stabbing", "shooting", "twinge", "twinges"],
+    Ache: ["ache", "aching", "achy", "aches", "sore", "soreness", "dull", "throbbing"],
+    Stiff: ["stiff", "stiffness", "tight", "tightness"],
+    Swollen: ["swollen", "swelling", "swell", "puffy"]
+  };
+  var ZERO = ["no pain", "pain free", "pain-free", "painfree", "didn't hurt", "did not hurt", "doesn't hurt", "does not hurt", "no issues", "zero pain", "not sore", "no problems"];
+  var CUE = ["pain", "painful", "hurt", "hurts", "hurting", "level", "about", "around", "maybe", "like", "rate", "rated", "felt", "feels", "a"];
+  var STOP = ("i i'm im ive i've a an the and but then so also did do done went go going had have just some my me it its it's was is be been to for of on in at " +
+    "after before during with this that today tonight yesterday morning afternoon evening night session quick short long good great bad ok okay fine " +
+    "bit little lot quite really very pretty kind sort felt feel feels feeling knee knees ankle ankles back shoulder shoulders hip hips leg left right " +
+    "inside outside pain painful hurt hurts hurting about around maybe like out of ten afterwards after then now still " +
+    "no not nothing free didn't didnt doesn't doesnt wasn't wasnt isn't don't dont again mates friends").split(" ");
+
+  function norm(t) {
+    return " " + String(t).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' -]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+  }
+  function has(n, phrase) { return n.indexOf(" " + phrase + " ") !== -1; }
+  function toNum(w) { if (/^\d+$/.test(w)) { var v = Number(w); return v >= 0 && v <= 10 ? v : null; } return NUMW.hasOwnProperty(w) ? NUMW[w] : null; }
+  function title(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function findPain(n, toks) {
+    var m = n.match(/ (10|[0-9]|zero|one|two|three|four|five|six|seven|eight|nine|ten) (out of|outta) (10|ten) /);
+    if (m) return toNum(m[1]);
+    var cands = [];
+    toks.forEach(function (w, i) {
+      var v = toNum(w);
+      if (v === null || UNIT.test(toks[i + 1] || "")) return;
+      if (w === "one" && /^(more|of|leg|set|rep|lap)$/.test(toks[i + 1] || "")) return;
+      var near = false;
+      for (var j = Math.max(0, i - 3); j < i; j++) if (CUE.indexOf(toks[j]) !== -1) near = true;
+      cands.push({ v: v, near: near });
+    });
+    var nearOnes = cands.filter(function (c) { return c.near; });
+    if (nearOnes.length) return nearOnes[0].v;
+    if (ZERO.some(function (p) { return has(n, p); })) return 0;
+    return cands.length ? cands[cands.length - 1].v : null;
+  }
+
+  function findActivity(n) {
+    var best = null;
+    // The activity mentioned first wins; at the same spot, the longer phrase, then learned words
+    function consider(phrase, act, bonus, by) {
+      if (!phrase) return;
+      var at = n.indexOf(" " + phrase + " ");
+      if (at === -1) return;
+      var c = { name: act, at: at, len: phrase.length, bonus: bonus, by: by, phrase: phrase };
+      if (!best || c.at < best.at || (c.at === best.at && (c.len > best.len || (c.len === best.len && c.bonus > best.bonus)))) best = c;
+    }
+    var acts = allKnown();
+    var L = learned();
+    Object.keys(L).forEach(function (p) { if (acts.indexOf(L[p]) !== -1) consider(p, L[p], 100, "learned"); });
+    customActivities().forEach(function (a) { consider(a.toLowerCase(), a, 50, "custom"); });
+    Object.keys(SYN).forEach(function (a) { SYN[a].forEach(function (p) { consider(p, a, 0, "built-in"); }); });
+    return best;
+  }
+
+  function findTypes(n) {
+    return Object.keys(TYPEW).filter(function (t) { return TYPEW[t].some(function (w) { return has(n, w); }); });
+  }
+
+  function keyWords(toks) {
+    var out = [];
+    for (var i = 0; i < toks.length; i++) {
+      var w = toks[i];
+      if (CUE.indexOf(w) !== -1 && w !== "a") break;          // stop at "pain", "hurt", "felt"…
+      if (toNum(w) !== null && !UNIT.test(toks[i + 1] || "")) break;
+      if (STOP.indexOf(w) !== -1 || UNIT.test(w) || /^\d/.test(w) || w.length < 3) continue;
+      if (Object.keys(TYPEW).some(function (t) { return TYPEW[t].indexOf(w) !== -1; })) continue;
+      out.push(w);
+      if (out.length === 2) break;
+    }
+    return out;
+  }
+
+  function parseSpeech(text) {
+    var n = norm(text);
+    var toks = n.trim() ? n.trim().split(" ") : [];
+    var act = findActivity(n);
+    var guess = null;
+    if (!act) {
+      var kw = keyWords(toks);
+      if (kw.length) guess = title(kw[0]);
+      if (guess && allKnown().some(function (a) { return a.toLowerCase() === guess.toLowerCase(); })) guess = null;
+    }
+    return { text: text, sev: findPain(n, toks), activity: act ? act.name : null, by: act ? act.by : null, types: findTypes(n), guess: guess, keywords: keyWords(toks) };
+  }
+
+  // Remember the user's own words for an activity, so next time they're understood
+  function learn(text, activity) {
+    var toks = norm(text).trim().split(" ");
+    var kw = keyWords(toks);
+    if (!kw.length) return [];
+    var L = learned();
+    var phrases = [kw[0]];
+    var taught = [];
+    phrases.forEach(function (p) {
+      var builtinOwner = Object.keys(SYN).filter(function (a) { return SYN[a].indexOf(p) !== -1; })[0];
+      if (builtinOwner === activity || L[p] === activity) return;
+      L[p] = activity;
+      taught.push(p);
+    });
+    setJSON(LEARN_KEY, L);
+    return taught;
+  }
+
   // ---------- Navigation ----------
-  var VIEWS = ["welcome", "setup", "install", "home", "log1", "log2", "saved", "detail", "history"];
+  var VIEWS = ["welcome", "setup-name", "setup", "setup-acts", "install", "home", "log1", "voice", "confirm", "log2", "saved", "detail", "history"];
   var tabbar = $("tabbar");
   function go(name, opts) {
     VIEWS.forEach(function (v) { $("view-" + v).hidden = v !== name; });
     tabbar.hidden = !(name === "home" || name === "history");
+    if (name !== "voice") stopListening();
     Array.prototype.forEach.call(tabbar.querySelectorAll("[data-tab]"), function (b) {
       if (b.getAttribute("data-tab") === name) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
     if (name === "home") renderHome();
     if (name === "history") renderHistory();
+    if (name === "log1") renderLog1();
+    if (name === "voice") renderVoice();
+    if (name === "confirm") renderConfirm();
     if (name === "log2") renderLog2();
     if (name === "detail") renderDetail();
-    if (name === "setup") $("setup-error").textContent = "";
+    if (name === "setup") { $("setup-error").textContent = ""; $("inj-mic").hidden = !(window.SpeechRecognition || window.webkitSpeechRecognition); }
+    if (name === "setup-name") $("name-input").value = getItem(NAME_KEY, "");
+    if (name === "setup-acts") renderSetupActs();
     if (name !== "home") $("home-toast").hidden = true;
     window.scrollTo(0, 0);
     if (!(opts && opts.noFocus)) {
@@ -812,7 +1104,13 @@
   }
   function finishOnboarding() { setItem(ONB_KEY, "1"); go("home"); }
 
-  $("w-start").addEventListener("click", function () { go("setup"); });
+  $("w-start").addEventListener("click", function () { go("setup-name"); });
+  $("sn-next").addEventListener("click", function () {
+    var nm = $("name-input").value.trim();
+    if (nm) setItem(NAME_KEY, nm); else removeItem(NAME_KEY);
+    go("setup");
+  });
+  $("sn-skip").addEventListener("click", function () { removeItem(NAME_KEY); $("name-input").value = ""; go("setup"); });
   $("w-example").addEventListener("click", function () { loadDemo(); setItem(ONB_KEY, "1"); go("home"); });
 
   var locChoice = null;
@@ -837,12 +1135,85 @@
     if (locChoice === "" && !detail) { $("setup-error").textContent = "Type where your injury is."; locDetail.focus(); return; }
     var loc = locChoice === "" ? detail : (detail ? locChoice + ", " + detail.charAt(0).toLowerCase() + detail.slice(1) : locChoice);
     saveLocation(loc);
-    var nm = $("name-input").value.trim();
-    if (nm) setItem(NAME_KEY, nm); else removeItem(NAME_KEY);
+    go("setup-acts");
+  });
+  $("install-skip").addEventListener("click", finishOnboarding);
+  // Say your injury during setup
+  var injRec = null, injOn = false;
+  function setInjMic(on) {
+    injOn = on;
+    $("inj-mic").setAttribute("aria-pressed", String(on));
+    $("inj-mic-label").textContent = on ? "Listening… tap to stop" : "Say it";
+    $("inj-mic-icon").className = "ti " + (on ? "ti-player-stop" : "ti-microphone");
+  }
+  function applyInjury(text) {
+    var r = parseInjury(text);
+    if (!r.label) { $("inj-heard").textContent = "Heard “" + text + "”, but no body part. Tap one below, or type it."; return; }
+    var chipEl = Array.prototype.filter.call(locChips, function (c) { return c.getAttribute("data-loc").toLowerCase() === r.label.toLowerCase(); })[0];
+    var otherEl = Array.prototype.filter.call(locChips, function (c) { return c.getAttribute("data-loc") === ""; })[0];
+    (chipEl || otherEl).click();
+    locDetail.value = chipEl ? r.detail : r.label + (r.detail ? ", " + r.detail : "");
+    $("inj-heard").textContent = "Heard “" + text + "”. Selected " + (chipEl ? r.label + (r.detail ? ", " + r.detail : "") : locDetail.value) + ". Change anything below if it's not right.";
+  }
+  $("inj-mic").addEventListener("click", function () {
+    var SRc = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SRc) return;
+    if (injOn) { try { injRec.stop(); } catch (e) {} return; }
+    $("setup-error").textContent = "";
+    var said = "";
+    try {
+      injRec = new SRc();
+      injRec.lang = navigator.language || "en-GB";
+      injRec.interimResults = true;
+      injRec.continuous = false;
+      injRec.onresult = function (ev) {
+        said = "";
+        for (var i = 0; i < ev.results.length; i++) said += ev.results[i][0].transcript;
+        $("inj-heard").textContent = "Hearing: “" + said.trim() + "”";
+      };
+      injRec.onerror = function (ev) {
+        $("setup-error").textContent = ev.error === "not-allowed" || ev.error === "service-not-allowed"
+          ? "The microphone was blocked. Tap a choice below instead." : "Voice didn't work this time. Tap a choice below instead.";
+      };
+      injRec.onend = function () { setInjMic(false); if (said.trim()) applyInjury(said.trim()); };
+      injRec.start();
+      setInjMic(true);
+    } catch (e) {
+      setInjMic(false);
+      $("setup-error").textContent = "Voice isn't available here. Tap a choice below instead.";
+    }
+  });
+
+  // Setup step 3: usual activities
+  var saSel = null;
+  function renderSetupActs() {
+    if (!saSel) saSel = myActivities().slice();
+    $("sa-error").textContent = "";
+    var box = $("sa-chips");
+    box.textContent = "";
+    BUILTIN.forEach(function (a) {
+      var b = el("button", "chip");
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(saSel.indexOf(a) !== -1));
+      b.appendChild(icon(iconFor(a)));
+      b.appendChild(document.createTextNode(a));
+      b.addEventListener("click", function () {
+        var k = saSel.indexOf(a);
+        if (k === -1) saSel.push(a); else saSel.splice(k, 1);
+        b.setAttribute("aria-pressed", String(k === -1));
+        $("sa-error").textContent = "";
+      });
+      box.appendChild(b);
+    });
+  }
+  $("sa-next").addEventListener("click", function () {
+    if (!saSel || !saSel.length) { $("sa-error").textContent = "Pick at least one activity."; return; }
+    setJSON(MY_KEY, sortCat(saSel));
+    saSel = null;
     if (isIOS() && !isStandalone()) go("install");
     else finishOnboarding();
   });
-  $("install-skip").addEventListener("click", finishOnboarding);
+
 
   // ---------- Home ----------
   var filter = "all";
@@ -919,7 +1290,7 @@
     body.style.minWidth = "0";
     body.appendChild(el("p", "meta", relDay(e.ts, now) + " · " + fmtTime(e.ts)));
     var title = el("p", "title");
-    title.appendChild(icon(ICON[e.activity] || "ti-sparkles"));
+    title.appendChild(icon(iconFor(e.activity)));
     title.appendChild(document.createTextNode(" " + e.activity));
     if (e.demo) title.appendChild(el("span", "tag-demo", "Sample"));
     body.appendChild(title);
@@ -992,14 +1363,27 @@
     }
     $("trend-chart").innerHTML = dotChart(entries, weeks.length * 7, now, true);
 
-    var w = weekStats(now);
-    $("week-count").textContent = String(w.count);
-    $("week-sub").textContent = (w.count === 1 ? "session" : "sessions") + ", last 7 days";
-    $("pf-count").textContent = String(w.painFree);
-    $("pf-best").textContent = w.bestPainFree ? "best week: " + w.bestPainFree : "your first one shows here";
-    var recent = weeks.slice(-8);
-    fillPills($("week-pills"), recent.map(function (b) { return b.items.length; }));
-    fillPills($("pf-pills"), recent.map(function (b) { return b.painFree; }));
+    $("trend-head").textContent = "Your " + loadLocation().split(",")[0].trim().toLowerCase();
+    if (change !== null) $("hero-sub").textContent = "";
+
+    // This week, compared with the week before
+    var last7 = entries.filter(function (e) { return e.ts > now - 7 * DAY && e.ts <= now; });
+    var prev7 = entries.filter(function (e) { return e.ts > now - 14 * DAY && e.ts <= now - 7 * DAY; });
+    function avgOf(l) { return l.length ? l.reduce(function (a, e) { return a + e.severity; }, 0) / l.length : null; }
+    var a1 = avgOf(last7), a0 = avgOf(prev7);
+    $("wk-sessions").textContent = String(last7.length);
+    $("wk-sessions-lab").textContent = last7.length === 1 ? "session" : "sessions";
+    $("wk-pf").textContent = String(last7.filter(function (e) { return e.severity === 0; }).length);
+    $("wk-avg").textContent = a1 === null ? "–" : String(round1(a1));
+    var cmp = $("wk-compare"), txt, ic;
+    if (a1 === null) { ic = "ti-calendar"; txt = "Nothing logged in the last 7 days yet."; }
+    else if (a0 === null) { ic = "ti-calendar"; txt = "Next week you'll see how it compares with this one."; }
+    else if (round1(a1) < round1(a0) - 0.2) { ic = "ti-trending-down"; txt = "Better than last week: average pain down from " + round1(a0) + "."; }
+    else if (round1(a1) > round1(a0) + 0.2) { ic = "ti-trending-up"; txt = "Harder than last week: average pain up from " + round1(a0) + "."; }
+    else { ic = "ti-equal"; txt = "About the same as last week (" + round1(a0) + ")."; }
+    cmp.textContent = "";
+    cmp.appendChild(icon(ic));
+    cmp.appendChild(document.createTextNode(txt));
 
     var m = milestones(now)[0];
     $("mile-card").hidden = !m;
@@ -1014,8 +1398,49 @@
   var draftActivity = null;
   var current = null;
 
-  Array.prototype.forEach.call(document.querySelectorAll("[data-act]"), function (b) {
-    b.addEventListener("click", function () { draftActivity = b.getAttribute("data-act"); go("log2"); });
+  $("tiles").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]");
+    if (!b) return;
+    draftActivity = b.getAttribute("data-act");
+    go("log2");
+  });
+  function renderLog1() {
+    var box = $("tiles");
+    box.textContent = "";
+    allActivities().forEach(function (a) {
+      var b = el("button", "tile" + (a === "Other" ? " wide" : ""));
+      b.type = "button";
+      b.setAttribute("data-act", a);
+      var ic = el("span", "ico");
+      ic.appendChild(icon(iconFor(a)));
+      b.appendChild(ic);
+      b.appendChild(el("span", "name", a));
+      box.appendChild(b);
+    });
+    var more = $("more-acts");
+    more.textContent = "";
+    var rest = BUILTIN.filter(function (a) { return myActivities().indexOf(a) === -1; });
+    $("more-acts-btn").hidden = !rest.length;
+    rest.forEach(function (a) {
+      var c = el("button", "chip");
+      c.type = "button";
+      c.setAttribute("data-act", a);
+      c.appendChild(icon(iconFor(a)));
+      c.appendChild(document.createTextNode(a));
+      more.appendChild(c);
+    });
+  }
+  $("more-acts-btn").addEventListener("click", function () {
+    var open = $("more-acts").hidden;
+    $("more-acts").hidden = !open;
+    this.setAttribute("aria-expanded", String(open));
+    this.textContent = open ? "Fewer activities" : "More activities";
+  });
+  $("more-acts").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]");
+    if (!b) return;
+    draftActivity = b.getAttribute("data-act");
+    go("log2");
   });
 
   var grid = $("pain-grid");
@@ -1036,7 +1461,7 @@
   function renderLog2() {
     var c = $("chosen-act");
     c.textContent = "";
-    c.appendChild(icon(ICON[draftActivity] || "ti-sparkles"));
+    c.appendChild(icon(iconFor(draftActivity)));
     c.appendChild(document.createTextNode(" " + (draftActivity || "")));
     var loc = loadLocation();
     $("where-text").textContent = loc;
@@ -1054,17 +1479,153 @@
     $("where-text").textContent = whereInput.value.trim() || loadLocation();
   });
 
-  function saveEntry(sev) {
-    if (!draftActivity) { go("log1"); return; }
-    var loc = whereInput.value.trim() || loadLocation();
+  function commitEntry(activity, sev, types, note, loc) {
     saveLocation(loc);
-    var prev = sorted().filter(function (e) { return e.activity === draftActivity; }).pop();
-    current = { id: uid(), ts: Date.now(), activity: draftActivity, severity: sev, location: loc, types: [], note: "" };
+    addMine(activity);   // anything you log becomes one of your quick buttons
+    var prev = sorted().filter(function (e) { return e.activity === activity; }).pop();
+    current = { id: uid(), ts: Date.now(), activity: activity, severity: sev, location: loc, types: types, note: note };
     entries.push(current);
     var ok = saveEntries();
     renderSaved(prev, ok);
+  }
+  function saveEntry(sev) {
+    if (!draftActivity) { go("log1"); return; }
+    commitEntry(draftActivity, sev, [], "", whereInput.value.trim() || loadLocation());
     go("saved");
   }
+
+  // ---------- Say it: microphone where the browser supports it, typing everywhere ----------
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null, listening = false, baseText = "";
+  var voiceText = $("voice-text");
+  function setMic(on) {
+    listening = on;
+    $("mic-btn").setAttribute("aria-pressed", String(on));
+    $("mic-label").textContent = on ? "Listening… tap to stop" : "Tap to speak";
+    $("mic-icon").className = "ti " + (on ? "ti-player-stop" : "ti-microphone");
+  }
+  function stopListening() { if (rec && listening) { try { rec.stop(); } catch (e) {} } }
+  function renderVoice() {
+    $("voice-error").textContent = "";
+    var canMic = !!SR;
+    $("mic-btn").hidden = !canMic;
+    $("voice-text-label").textContent = canMic ? "Or type it" : "Type it, or dictate it";
+    $("voice-hint").textContent = canMic
+      ? "You can edit the words before checking."
+      : "This browser has no built-in voice button. Tap the box and use your device's dictation: on iPhone, the mic on the keyboard; on a Mac, press the 🌐 or Fn key twice.";
+  }
+  $("mic-btn").addEventListener("click", function () {
+    if (listening) { stopListening(); return; }
+    $("voice-error").textContent = "";
+    try {
+      rec = new SR();
+      rec.lang = navigator.language || "en-GB";
+      rec.interimResults = true;
+      rec.continuous = false;
+      baseText = voiceText.value.trim();
+      rec.onresult = function (ev) {
+        var said = "";
+        for (var i = 0; i < ev.results.length; i++) said += ev.results[i][0].transcript;
+        voiceText.value = (baseText ? baseText + " " : "") + said.trim();
+      };
+      rec.onerror = function (ev) {
+        var msg = ev.error === "not-allowed" || ev.error === "service-not-allowed"
+          ? "The microphone was blocked. Allow it in your browser settings, or type instead."
+          : ev.error === "no-speech" ? "Nothing was heard. Tap the mic and try again, or type instead."
+          : "Voice didn't work this time. Try again, or type instead.";
+        $("voice-error").textContent = msg;
+      };
+      rec.onend = function () { setMic(false); };
+      rec.start();
+      setMic(true);
+    } catch (e) {
+      setMic(false);
+      $("voice-error").textContent = "Voice isn't available here. Type instead.";
+    }
+  });
+  voiceText.addEventListener("input", function () { $("voice-error").textContent = ""; });
+
+  var parsed = null, pick = null;
+  $("voice-next").addEventListener("click", function () {
+    stopListening();
+    var t = voiceText.value.trim();
+    if (!t) { $("voice-error").textContent = "Say or type how it went first."; voiceText.focus(); return; }
+    parsed = parseSpeech(t);
+    pick = { activity: parsed.activity, sev: parsed.sev, types: parsed.types.slice(), newName: null };
+    $("c-note").value = t.slice(0, 140);
+    go("confirm");
+  });
+
+  function chip(label, pressed, onClick, aria) {
+    var b = el("button", "chip", label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(!!pressed));
+    if (aria) b.setAttribute("aria-label", aria);
+    b.addEventListener("click", function (e) {
+      var group = e.currentTarget.parentNode.id;
+      onClick();
+      // keep keyboard and VoiceOver focus on the same choice after the screen redraws
+      var again = Array.prototype.filter.call($(group).children, function (x) { return x.textContent === label; })[0];
+      if (again) again.focus();
+    });
+    return b;
+  }
+  function renderConfirm() {
+    if (!parsed) { go("voice"); return; }
+    $("confirm-error").textContent = "";
+    $("confirm-quote").textContent = "“" + parsed.text + "”";
+
+    var acts = $("c-acts");
+    acts.textContent = "";
+    var choices = allActivities();
+    if (parsed.activity && choices.indexOf(parsed.activity) === -1) choices.splice(choices.length - 1, 0, parsed.activity);
+    choices.forEach(function (a) {
+      acts.appendChild(chip(a, pick.activity === a && !pick.newName, function () { pick.activity = a; pick.newName = null; renderConfirm(); }));
+    });
+    if (parsed.guess) {
+      acts.appendChild(chip("+ Add “" + parsed.guess + "”", !!pick.newName, function () {
+        pick.newName = parsed.guess; pick.activity = parsed.guess; renderConfirm();
+      }, "Add " + parsed.guess + " as a new activity"));
+    }
+    $("c-act-read").textContent = pick.newName ? parsed.guess + " will be added as a new activity."
+      : !parsed.activity ? "Pick the activity. Rebound will remember your words for next time."
+      : pick.activity !== parsed.activity ? "Changed. Rebound will remember this for next time."
+      : parsed.by === "learned" ? "Recognised from words you taught it." : "";
+
+    var sevBox = $("c-sev");
+    sevBox.textContent = "";
+    for (var i = 0; i <= 10; i++) (function (v) {
+      sevBox.appendChild(chip(String(v), pick.sev === v, function () { pick.sev = v; renderConfirm(); }, v + ", " + word(v)));
+    })(i);
+    $("c-sev-read").textContent = pick.sev === null ? "Pick a number. Rebound couldn't hear one." : pick.sev + " out of 10: " + word(pick.sev);
+
+    var tb = $("c-types");
+    tb.textContent = "";
+    ["Sharp", "Ache", "Stiff", "Swollen"].forEach(function (t) {
+      tb.appendChild(chip(t, pick.types.indexOf(t) !== -1, function () {
+        var k = pick.types.indexOf(t);
+        if (k === -1) pick.types.push(t); else pick.types.splice(k, 1);
+        renderConfirm();
+      }));
+    });
+    $("c-where").textContent = "Where: " + loadLocation();
+  }
+  $("confirm-save").addEventListener("click", function () {
+    if (!pick.activity) { $("confirm-error").textContent = "Pick the activity first."; return; }
+    if (pick.sev === null) { $("confirm-error").textContent = "Pick the pain number first."; return; }
+    if (pick.newName) {
+      var list = customActivities();
+      if (list.indexOf(pick.newName) === -1) { list.push(pick.newName); setJSON(ACT_KEY, list); }
+    }
+    var taught = pick.activity !== parsed.activity ? learn(parsed.text, pick.activity) : [];
+    commitEntry(pick.activity, pick.sev, pick.types.slice(), $("c-note").value.trim().slice(0, 140), loadLocation());
+    if (pick.newName) $("saved-facts").appendChild(el("li", "learned", pick.newName + " is now one of your activities."));
+    if (taught.length) $("saved-facts").appendChild(el("li", "learned", "Learned: “" + taught[0] + "” means " + pick.activity + "."));
+    parsed = null;
+    voiceText.value = "";
+    $("c-note").value = "";
+    go("saved");
+  });
 
   function renderSaved(prev, ok) {
     var e = current, now = Date.now();
@@ -1347,7 +1908,9 @@
   // Full reset for demos: back to a brand-new, empty Rebound
   $("reset-all").addEventListener("click", function () {
     if (!window.confirm("Reset Rebound? This deletes every entry on this device, including your own, and starts again from the welcome screen. It can't be undone.")) return;
-    [KEY, LOC_KEY, ONB_KEY, NAME_KEY].forEach(removeItem);
+    [KEY, LOC_KEY, ONB_KEY, NAME_KEY, ACT_KEY, LEARN_KEY, MY_KEY].forEach(removeItem);
+    saSel = null; $("inj-heard").textContent = "";
+    parsed = null; voiceText.value = "";
     entries = [];
     current = null;
     draftActivity = null;
