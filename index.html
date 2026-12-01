@@ -579,7 +579,9 @@
       </div>
       <div class="row" style="margin-top:10px">
         <button type="button" class="btn btn-small" id="show-welcome" style="background:var(--card-2)">Show the welcome screen again</button>
+        <button type="button" class="btn btn-small btn-danger" id="reset-all" style="background:var(--card-2)">Reset Rebound (start empty)</button>
       </div>
+      <p class="small" style="margin-top:8px">Reset deletes every entry on this device, including your own, plus your injury and name, then shows the welcome screen.</p>
       <p class="small" id="demo-status" role="status" aria-live="polite"></p>
     </div>
 
@@ -1303,6 +1305,26 @@
     renderHistory();
   });
   $("show-welcome").addEventListener("click", function () { removeItem(ONB_KEY); go("welcome"); });
+
+  // Full reset for demos: back to a brand-new, empty Rebound
+  $("reset-all").addEventListener("click", function () {
+    if (!window.confirm("Reset Rebound? This deletes every entry on this device, including your own, and starts again from the welcome screen. It can't be undone.")) return;
+    [KEY, LOC_KEY, ONB_KEY, NAME_KEY].forEach(removeItem);
+    entries = [];
+    current = null;
+    draftActivity = null;
+    locChoice = null;
+    Array.prototype.forEach.call(locChips, function (c) { c.setAttribute("aria-pressed", "false"); });
+    locDetail.value = "";
+    $("name-input").value = "";
+    filter = "all";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"), function (o) {
+      o.setAttribute("aria-pressed", String(o.getAttribute("data-filter") === "all"));
+    });
+    $("demo-status").textContent = "";
+    setRange(30);
+    go("welcome");
+  });
 
   // ---------- QR code (wide screens only) ----------
   try {
